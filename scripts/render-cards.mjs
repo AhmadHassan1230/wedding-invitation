@@ -76,7 +76,7 @@ for (const [card, name] of [
 
 const ogPng = path.join(OUT, 'og.png')
 await shoot('og', 600, 315, ogPng)
-await sharp(ogPng).jpeg({ quality: 86, mozjpeg: true }).toFile(path.join(ROOT, 'public/og.jpg'))
+await sharp(ogPng).jpeg({ quality: 84, progressive: false }).toFile(path.join(ROOT, 'public/og.jpg'))
 await fs.copyFile(path.join(ROOT, 'public/og.jpg'), path.join(ROOT, 'dist/og.jpg'))
 await fs.rm(ogPng)
 console.log('  public/og.jpg')
