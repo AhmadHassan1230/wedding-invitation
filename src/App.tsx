@@ -124,7 +124,7 @@ function Invitation({ start }: { start: boolean }) {
   useLayoutEffect(() => {
     // The carnation grows out of the paper as the flaps open
     gsap.to('.front__boota', { clipPath: open ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', duration: open ? 1.9 : 0.3, delay: open ? 1.5 : 0.6, ease: 'power2.inOut', overwrite: true })
-    gsap.to('.front__card .card__content > *:not(.front__boota)', { autoAlpha: open ? 1 : 0, y: open ? 0 : 14, duration: open ? 0.9 : 0.4, delay: open ? 0.8 : 0.5, stagger: open ? 0.14 : 0, ease: 'power2.out', overwrite: true })
+    gsap.to('.front__card .card__content > *:not(.front__boota):not(.front__down)', { autoAlpha: open ? 1 : 0, y: open ? 0 : 14, duration: open ? 0.9 : 0.4, delay: open ? 0.8 : 0.5, stagger: open ? 0.14 : 0, ease: 'power2.out', overwrite: true })
   }, [open])
 
   useLayoutEffect(() => {
@@ -202,6 +202,14 @@ function Invitation({ start }: { start: boolean }) {
                 <span>{intro.places}</span>
               </p>
               <img className="front__boota" src={art('carnation-boota')} alt="" />
+              {/* a whisper of "scroll down" on either side of the flower */}
+              <span className={`front__down${open ? ' is-on' : ''}`} aria-hidden="true">
+                {[0, 1].map((i) => (
+                  <svg key={i} viewBox="0 0 16 30">
+                    <path d="M8 1V27M2.5 21.5L8 28 13.5 21.5" />
+                  </svg>
+                ))}
+              </span>
             </Card>
             <Gatefold open={open} instant={start} onOpen={() => setOpen(true)} />
           </div>
