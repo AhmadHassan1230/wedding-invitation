@@ -1,0 +1,124 @@
+// Single source of truth for every guest-facing detail.
+// The live invitation and the WhatsApp cards both read from this file.
+
+export type Contact = { name: string; display: string; tel: string }
+
+export type WeddingEvent = {
+  id: 'shendi' | 'walima'
+  hosts: string[]
+  title: string[]
+  ofTheir: string
+  first: string
+  second: string
+  childOf: string
+  parents: string[]
+  /** ISO start and end, Pakistan time */
+  start: string
+  end: string
+  dayName: string
+  day: string
+  ordinal: string
+  month: string
+  year: string
+  time: string
+  venue: string
+  city: string
+  address: string[]
+  mapsUrl: string
+  rsvp: Contact[]
+}
+
+export const intro = {
+  line: 'With the blessings of Allah and the love of their families, we invite you to celebrate two special occasions',
+  bride: 'Diya',
+  groom: 'Waleed',
+  dates: '29 & 31 January 2027',
+  places: 'Islamabad & Faisalabad',
+}
+
+export const shendi: WeddingEvent = {
+  id: 'shendi',
+  hosts: ['Mr. & Mrs. Zeejah Fazli'],
+  title: ['Nikkah', '& Shendi'],
+  ofTheir: 'of their beloved daughter',
+  first: 'Diya Zeejah',
+  second: 'Waleed Khan',
+  childOf: 'son of',
+  parents: ['Mr. & Mrs. Jamshed Ayaz Khan'],
+  start: '2027-01-29T12:30:00+05:00',
+  end: '2027-01-29T19:00:00+05:00',
+  day: '29',
+  ordinal: 'th',
+  dayName: 'Friday',
+  month: 'January',
+  year: '2027',
+  time: '12:30 PM – 7:00 PM',
+  venue: 'The Rock Musicarium',
+  city: 'Islamabad',
+  address: ['Phase 2, Rawal Lake, Plot 9,', 'Naval Sailing Club Road,', 'Lake View Park, Islamabad, Pakistan'],
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Rock+Musicarium+Lake+View+Park+Islamabad',
+  rsvp: [
+    { name: 'Zeejah Fazli', display: '0333-5101234', tel: '+923335101234' },
+    { name: 'Faiza Zeejah', display: '0333-5199915', tel: '+923335199915' },
+  ],
+}
+
+/** The three moments guests plan around, in the order of the day. */
+export const moments = [
+  { id: 'nikkah', title: 'Nikkah' },
+  { id: 'lunch', title: 'Lunch' },
+  { id: 'rukhsati', title: 'Rukhsati' },
+]
+
+export const palette = {
+  ladies: [
+    { name: 'Dusty Pink', color: '#CF9DA3' },
+    { name: 'Blush', color: '#EDCBC6' },
+    { name: 'Sage', color: '#A5B29B' },
+    { name: 'Peach', color: '#EEC3A6' },
+    { name: 'Champagne', color: '#E5D2B1' },
+    { name: 'Ivory', color: '#FBF6EC' },
+  ],
+  gentlemen: [
+    { name: 'Ivory', color: '#FBF6EC' },
+    { name: 'Bosky', color: '#E9DABB' },
+    { name: 'Beige', color: '#CDB595' },
+    { name: 'Brown', color: '#8A6A50' },
+  ],
+  gentlemenNote: 'Ivory or bosky, with a beige or brown coat',
+  note: 'Light shades, for a celebration in the daylight',
+}
+
+export const walima: WeddingEvent = {
+  id: 'walima',
+  hosts: ['Mr. & Mrs. Jamshed Ayaz Khan'],
+  title: ['Walima'],
+  ofTheir: 'of their beloved son',
+  first: 'Waleed Khan',
+  second: 'Diya Zeejah',
+  childOf: 'daughter of',
+  parents: ['Mr. & Mrs. Zeejah Fazli'],
+  start: '2027-01-31T13:00:00+05:00',
+  end: '2027-01-31T17:00:00+05:00',
+  day: '31',
+  ordinal: 'st',
+  dayName: 'Sunday',
+  month: 'January',
+  year: '2027',
+  time: '1:00 PM – 5:00 PM',
+  venue: 'Naturals',
+  city: 'Faisalabad',
+  address: ['Naturals Road, Off Canal Expressway,', 'Faisalabad, Pakistan'],
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Naturals+Club+%26+Resort+Canal+Expressway+Faisalabad',
+  rsvp: [{ name: 'Hamza Khan', display: '0321-6647472', tel: '+923216647472' }],
+}
+
+export const walimaDay = [
+  { title: 'Guest Arrival & Welcome', time: 'from around 1:00 PM' },
+  { title: 'Lunch', time: 'around 3:30 PM' },
+]
+
+export const closing = [
+  ['Your presence and prayers', 'will make these celebrations', 'even more special.'],
+  ['We look forward to sharing', 'these moments with you.'],
+]
