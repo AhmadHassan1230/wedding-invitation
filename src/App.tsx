@@ -51,6 +51,34 @@ function Invitation({ start }: { start: boolean }) {
     }
   }, [])
 
+  // "There is more below": once the card has opened, the whole page breathes upward so the garlands
+  // peep out from under it, then settles. It stops for good at the guest's first touch or scroll.
+  useEffect(() => {
+    if (!open || start || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const pos = { y: 0 }
+    let mine = 0
+    const lift = Math.min(96, window.innerHeight * 0.115)
+    const go = () => {
+      mine = pos.y
+      window.scrollTo(0, pos.y)
+    }
+    const tl = gsap
+      .timeline({ delay: 4.6, repeat: 2, repeatDelay: 4.2, onUpdate: go })
+      .to(pos, { y: lift, duration: 1.25, ease: 'sine.inOut' })
+      .to(pos, { y: lift * 0.82, duration: 0.5, ease: 'sine.inOut' })
+      .to(pos, { y: 0, duration: 1.35, ease: 'sine.inOut' })
+    const stop = () => tl.kill()
+    const drift = () => Math.abs(window.scrollY - mine) > 14 && stop()
+    const on = ['touchstart', 'wheel', 'keydown', 'pointerdown'] as const
+    on.forEach((e) => window.addEventListener(e, stop, { passive: true }))
+    window.addEventListener('scroll', drift, { passive: true })
+    return () => {
+      stop()
+      on.forEach((e) => window.removeEventListener(e, stop))
+      window.removeEventListener('scroll', drift)
+    }
+  }, [open, start])
+
   // Safety net: if a phone still can't keep up, ornament motion rests and the cards stay smooth
   useEffect(() => {
     let raf = 0

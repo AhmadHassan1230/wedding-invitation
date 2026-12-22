@@ -1,9 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { WeddingEvent } from './content'
 import { deckle, outline, toPath } from './geometry'
+import { cutTo, picture } from './legacy'
 import { Card } from './ornaments'
 
-export const art = (name: string) => `${import.meta.env.BASE_URL}art/${name}.webp`
+export const art = (name: string) => picture(`art/${name}`)
 
 export const Monogram = () => <span className="mono" role="img" aria-label="D W" />
 
@@ -32,13 +33,13 @@ export function Rule() {
 /** A small hand-cut slip of paper. */
 export function Slip({ className = '', children, label }: { className?: string; children: ReactNode; label?: string }) {
   const ref = useRef<HTMLDivElement>(null)
-  const [clip, setClip] = useState<string>()
+  const [clip, setClip] = useState<CSSProperties>()
   useLayoutEffect(() => {
     const el = ref.current
     if (!el) return
     const cut = () => {
       const { offsetWidth: w, offsetHeight: h } = el
-      if (w > 40) setClip(`path('${toPath(deckle(outline('rect', w, h, 1.4, 2.5), w * 0.013, 0.9))}')`)
+      if (w > 40) setClip(cutTo(toPath(deckle(outline('rect', w, h, 1.4, 2.5), w * 0.013, 0.9)), w, h))
     }
     cut()
     const ro = new ResizeObserver(cut)
@@ -47,7 +48,7 @@ export function Slip({ className = '', children, label }: { className?: string; 
   }, [])
   return (
     <section className={`slip ${className}`} aria-label={label}>
-      <div ref={ref} className="slip__sheet" style={{ clipPath: clip }}>
+      <div ref={ref} className="slip__sheet" style={clip}>
         {children}
       </div>
     </section>
@@ -232,8 +233,8 @@ export function Fan({ ladies, gentlemen }: { ladies: Swatch[]; gentlemen: Swatch
     <div className="fan">
       <h4>Ladies</h4>
       <ul className="fan__deck">
-        {strips(gentlemen, 180, -27, 'g')}
-        {strips(ladies, 0, 23.5, 'l')}
+        {strips(gentlemen, 180, -31, 'g')}
+        {strips(ladies, 0, 25.5, 'l')}
         <li className="fan__pin" aria-hidden="true" />
       </ul>
       <h4>Gentlemen</h4>

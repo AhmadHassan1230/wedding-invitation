@@ -43,20 +43,24 @@ for (let i = 0; i < 50; i++) {
 
 async function shoot(card, w, h, pngPath) {
   const url = `http://127.0.0.1:${PORT}/?card=${card}`
+  const tmp = `/tmp/dw-card-${card}.png`
+  await fs.rm(tmp, { force: true })
   execFileSync(
     CHROME,
     [
       '--headless=new',
+      '--user-data-dir=/tmp/dw-cards-profile',
       '--disable-gpu',
       '--hide-scrollbars',
       '--force-device-scale-factor=2',
       `--window-size=${w},${h}`,
       '--virtual-time-budget=20000',
-      `--screenshot=${pngPath}`,
+      `--screenshot=${tmp}`,
       url,
     ],
     { stdio: 'ignore' },
   )
+  await fs.copyFile(tmp, pngPath)
 }
 
 await fs.mkdir(OUT, { recursive: true })

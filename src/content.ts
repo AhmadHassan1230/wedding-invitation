@@ -81,11 +81,11 @@ export const palette = {
   ],
   gentlemen: [
     { name: 'Ivory', color: '#FBF6EC' },
-    { name: 'Bosky', color: '#E9DABB' },
+    { name: 'Boski', color: '#E9DABB' },
     { name: 'Beige', color: '#CDB595' },
     { name: 'Brown', color: '#8A6A50' },
   ],
-  gentlemenNote: 'Ivory or bosky, with a beige or brown coat',
+  gentlemenNote: 'Ivory or boski, with a beige or brown coat',
   note: 'Light shades, for a celebration in the daylight',
 }
 

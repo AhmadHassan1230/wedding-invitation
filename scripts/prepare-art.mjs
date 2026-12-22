@@ -151,7 +151,7 @@ const V8 = path.join(ROOT, 'art-src/v8')
 }
 
 /** Lift an object off a flat coloured screen: un-mixes the screen from soft edges, so nothing is eaten away. */
-function unscreen(img, excess) {
+function unscreen(img, excess, jasmine = true) {
   const { data, w, h } = img
   const at = (p) => excess(data[p], data[p + 1], data[p + 2])
   // the screen colour drifts a little, so fit a plane to the clean parts of it
@@ -176,7 +176,11 @@ function unscreen(img, excess) {
     if (a > 0 && a < 1) for (let c = 0; c < 3; c++) data[p + c] = Math.max(0, Math.min(255, (data[p + c] - (1 - a) * bg[c]) / a))
     // jasmine picks up the screen in its shadows: bring it back to warm ivory
     const [R, G, B] = [data[p], data[p + 1], data[p + 2]]
-    if (Math.max(R, B) - G < 34 && Math.max(R, G, B) - Math.min(R, G, B) < 42) {
+    if (!jasmine) {
+      // bougainvillea: sage leaves, and pinks eased from magenta to the invitation's dusty rose
+      if (R - G > 24) { data[p] = Math.min(255, R * 0.97 + 12); data[p + 1] = G + (255 - G) * 0.13; data[p + 2] = B * 0.9 + 10 }
+      else if (G >= R - 6) { data[p] = Math.min(255, R * 1.04 + 8); data[p + 1] = Math.min(255, G * 1.08 + 10); data[p + 2] = B * 0.94 }
+    } else if (Math.max(R, B) - G < 34 && Math.max(R, G, B) - Math.min(R, G, B) < 42) {
       const m = (R + G + B) / 3
       data[p] = Math.min(255, m * 1.045 + 5); data[p + 1] = Math.min(255, m * 1.01 + 3); data[p + 2] = m * 0.9
     } else data[p + 2] = Math.min(B, 0.52 * R + 0.44 * G)
@@ -210,7 +214,7 @@ const tight = async (i, box) => {
   await piece({ left: 490, top: 588, width: 130, height: 200 }, 'charm-bell.webp', 110)
   await piece({ left: 1372, top: 588, width: 130, height: 460 }, 'charm-lantern.webp', 110)
   await write(await grounded((await tight(unscreen(await screenOf(path.join(V9, 'roses.png'), blue, 25), blue))).resize({ width: 220 }).modulate({ saturation: 0.92, brightness: 1.03 })), 'rose-cluster.webp', { quality: 88 })
-  await write(await grounded((await tight(unscreen(await screenOf(path.join(V9, 'bare-branch.png'), blue, 60), blue))).resize({ width: 900 }).modulate({ saturation: 0.85 })), 'bare-branch.webp', { quality: 84 })
+  await write(await grounded((await tight(unscreen(await screenOf(path.join(V9, 'bougainvillea.png'), blue, 60), blue, false))).resize({ width: 900 }).modulate({ saturation: 0.72, brightness: 1.02 })), 'bare-branch.webp', { quality: 84 })
   const bird = unscreen(await screenOf(path.join(V9, 'parrot.png'), magenta, 60), magenta)
   // the neck ring caught the screen: hot pink → dusty rose
   for (let p = 0; p < bird.data.length; p += 4) if (bird.data[p] - bird.data[p + 1] > 40) { const [R, G, B] = bird.data.subarray(p, p + 3), m = (R + G + B) / 3; [0.25, 0.4, 0.75].forEach((k, j) => (bird.data[p + j] += (m - bird.data[p + j]) * k)) }

@@ -12,7 +12,7 @@ const url = process.argv[2] ?? 'http://localhost:5464'
 await fs.mkdir(OUT, { recursive: true })
 const [w, h, k] = [340, 673, 3]
 const shot = (which) => {
-  execFileSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--disable-gpu', '--hide-scrollbars', `--force-device-scale-factor=${k}`, `--window-size=${w},${h}`, '--virtual-time-budget=15000', `--screenshot=/tmp/dw-${which}.png`, `${url}/?card=${which}`], { stdio: 'ignore' })
+  execFileSync('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', ['--headless=new', '--user-data-dir=/tmp/dw-cards-profile', '--disable-gpu', '--hide-scrollbars', `--force-device-scale-factor=${k}`, `--window-size=${w},${h}`, '--virtual-time-budget=15000', `--screenshot=/tmp/dw-${which}.png`, `${url}/?card=${which}`], { stdio: 'ignore' })
   return sharp(`/tmp/dw-${which}.png`).resize(w * k, h * k).removeAlpha().toBuffer()
 }
 const base = await shot('gate')

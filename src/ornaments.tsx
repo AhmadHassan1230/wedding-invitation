@@ -1,5 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { capHeight, deckle, outline, stations, toPath, type ShapeKind } from './geometry'
+import { cutTo, picture } from './legacy'
 import { Illumination } from './Illumination'
 
 
@@ -296,10 +297,10 @@ export function Card({
     >
       {geo && <Shadow d={geo.clip} w={geo.w} h={geo.h} />}
       {extra}
-      <div ref={ref} className="card__body" style={geo ? { clipPath: `path('${geo.clip}')` } : undefined}>
+      <div ref={ref} className="card__body" style={geo ? cutTo(geo.clip, geo.w, geo.h) : undefined}>
         <div className="card__paper" aria-hidden="true" />
         {zar && <div className="card__zar" aria-hidden="true" />}
-        {geo && border === 'gilt' && band && <Illumination src={`${import.meta.env.BASE_URL}art/border-${band}.webp`} shape={shape} w={geo.w} h={geo.h} inset={6.5 * k} band={GILT * k} />}
+        {geo && border === 'gilt' && band && <Illumination src={picture(`art/border-${band}`)} shape={shape} w={geo.w} h={geo.h} inset={6.5 * k} band={GILT * k} />}
         {geo && (
           <svg className="card__print" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
             <g>{geo.bands}</g>

@@ -1,6 +1,7 @@
 import gsap from 'gsap'
 import { useLayoutEffect, useRef } from 'react'
 import { startAmbient } from './ambient'
+import { legacy, picture } from './legacy'
 import { art } from './pieces'
 
 /** A few rose petals as the card opens (gul-pashi). */
@@ -31,17 +32,27 @@ function petals() {
 export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: boolean; onOpen: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const tl = useRef<gsap.core.Timeline | null>(null)
+  const finish = useRef(() => {})
 
   useLayoutEffect(() => {
     const el = root.current!
+    let late = 0
     const q = gsap.utils.selector(el)
     // Each flap is one flat picture turning on its hinge. Past ninety degrees we show the lining instead:
     // no nested 3D, clipping or blending, which some phones draw wrongly or slowly.
     const flaps = q('.flap')
+    const still = document.documentElement.classList
     const turn = () => flaps.forEach((f) => f.classList.toggle('is-turned', Math.abs(Number(gsap.getProperty(f, 'rotationY'))) > 90))
     const hinge = { transformPerspective: 1600, force3D: true }
     tl.current = gsap
-      .timeline({ paused: true, onUpdate: turn })
+      .timeline({
+        paused: true,
+        onUpdate: turn,
+        // while the card turns, nothing else on the page moves: the whole phone works on the hinge
+        onStart: () => still.add('is-turning'),
+        onComplete: () => still.remove('is-turning'),
+        onReverseComplete: () => still.remove('is-turning'),
+      })
       .fromTo(q('.flap--l'), { rotationY: 0, ...hinge }, { rotationY: -166, duration: 1.9, ease: 'power2.inOut' }, 0.05)
       .fromTo(q('.flap--r'), { rotationY: 0, ...hinge }, { rotationY: 166, duration: 1.9, ease: 'power2.inOut' }, 0.3)
       .fromTo(q('.flap__shade'), { opacity: 0 }, { opacity: 0.22, duration: 0.95, ease: 'sine.in' }, 0.1)
@@ -52,39 +63,61 @@ export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: bo
       turn()
     } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // First sight: the garden grows up both sides, then the seal is pressed into the card
-      gsap.fromTo(q('.flap__garden'), { clipPath: 'inset(100% 0% 0% 0%)' }, { clipPath: 'inset(0% 0% 0% 0%)', duration: 1.8, delay: 0.15, ease: 'power2.inOut' })
-      gsap.fromTo(q('.flap__seal'), { scale: 1.7, xPercent: -50, yPercent: -50, opacity: 0 }, { scale: 1, xPercent: -50, yPercent: -50, opacity: 1, duration: 0.5, delay: 1.45, ease: 'power3.in' })
+      // (a window sliding up while the picture inside slides down: only movement, so it is light on any phone)
+      gsap.fromTo(q('.flap__garden'), { yPercent: -100 }, { yPercent: 0, duration: 1.8, delay: 0.15, ease: 'power2.inOut' })
+      gsap.fromTo(q('.flap__grow'), { yPercent: 100 }, { yPercent: 0, duration: 1.8, delay: 0.15, ease: 'power2.inOut' })
+      gsap.fromTo(q('.flap__seal'), { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, delay: 1.45, ease: 'power3.in' })
       gsap.fromTo(el, { scale: 1 }, { scale: 0.988, duration: 0.09, delay: 1.93, repeat: 1, yoyo: true })
       gsap.fromTo(q('.gate__hint span'), { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 2.05 })
+      // However slow the phone, the finished card is in place within four seconds, or at the first tap
+      const moving = [el, ...q('.flap__garden, .flap__grow, .flap__seal, .gate__hint span')]
+      finish.current = () => {
+        window.clearTimeout(late)
+        gsap.killTweensOf(moving)
+        gsap.set(moving, { clearProps: 'transform,opacity' })
+        gsap.set(q('.flap__paper'), { display: 'none' })
+        finish.current = () => {}
+      }
+      late = window.setTimeout(() => finish.current(), 4000)
     }
     return () => {
+      window.clearTimeout(late)
       tl.current?.kill()
     }
   }, [instant])
 
   useLayoutEffect(() => {
     if (open) tl.current?.play()
-    else if (tl.current?.progress()) tl.current.reverse()
+    else if (tl.current?.progress()) {
+      document.documentElement.classList.add('is-turning')
+      tl.current.reverse()
+    }
   }, [open])
 
   const tap = () => {
     if (open) return
+    finish.current()
     startAmbient()
     navigator.vibrate?.(12)
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.setTimeout(petals, 500)
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) window.setTimeout(petals, 1500)
     onOpen()
   }
 
-  const face = (name: string, s: string) => `${import.meta.env.BASE_URL}gate/${name}-${s}.webp`
+  const face = (name: string, s: string) => {
+    const src = picture(`gate/${name}-${s}`)
+    return { src, srcSet: legacy.png ? undefined : `${src.replace('.webp', '@2x.webp')} 2x, ${src} 3x`, alt: '', draggable: false }
+  }
 
   return (
     <div ref={root} className={`gate${open ? ' is-open' : ''}`} onClick={tap}>
       {(['r', 'l'] as const).map((s) => (
         <div key={s} className={`flap flap--${s}`}>
-          <img className="flap__front" src={face('paper', s)} alt="" draggable={false} />
-          <img className="flap__front flap__garden" src={face('garden', s)} alt="" draggable={false} />
-          <img className="flap__back" src={face('liner', s)} alt="" draggable={false} />
-          <img className="flap__shade" src={face('shade', s)} alt="" draggable={false} />
+          <img className="flap__front flap__paper" {...face('paper', s)} />
+          <span className="flap__front flap__grow">
+            <img className="flap__garden" {...face('garden', s)} />
+          </span>
+          <img className="flap__back" {...face('liner', s)} />
+          <img className="flap__shade" {...face('shade', s)} />
           {s === 'l' && <img className="flap__front flap__seal" src={art('seal')} alt="" draggable={false} />}
         </div>
       ))}

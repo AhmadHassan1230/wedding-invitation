@@ -176,18 +176,25 @@ a {
 }
 .mono {
   --m: url('/art/monogram.webp');
-  aspect-ratio: 900 / 756;
+  /* 900 : 756 */
+  --ratio: 84.00%;
   color: var(--rose);
 }
 .bismillah {
   --m: url('/art/bismillah.webp');
-  aspect-ratio: 640 / 233;
+  /* 640 : 233 */
+  --ratio: 36.41%;
   color: #96733a;
+}
+.mono::before,
+.bismillah::before {
+  content: '';
+  display: block;
+  padding-top: var(--ratio);
 }
 .rule {
   display: flex;
   align-items: center;
-  gap: calc(4 * var(--u));
 }
 .rule i {
   width: calc(50 * var(--u));
@@ -199,6 +206,7 @@ a {
   transform: scaleX(-1);
 }
 .rule svg {
+  margin: 0 calc(2 * var(--u));
   width: calc(19 * var(--u));
 }
 
@@ -246,7 +254,7 @@ a {
 .front__names i {
   margin: calc(15 * var(--u)) 0 calc(7 * var(--u));
   font: italic 500 0.42em/1 var(--serif);
-  color: var(--olive);
+  color: var(--ink);
 }
 .front__dates {
   margin-top: calc(14 * var(--u));
@@ -473,6 +481,14 @@ a {
   height: 100%;
   max-width: none;
 }
+.flap__grow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
 .flap__back,
 .flap.is-turned .flap__front {
   visibility: hidden;
@@ -484,11 +500,11 @@ a {
   opacity: 0;
 }
 .flap .flap__seal {
-  left: calc(170 / 180 * 100%);
-  top: 50%;
+  /* placed by numbers, not by its own size, so it is centred even before the picture arrives */
+  left: calc(170 / 180 * 100% - 58 * var(--u));
+  top: calc(50% - 76.6 * var(--u));
   width: calc(116 * var(--u));
-  height: auto;
-  transform: translate(-50%, -50%);
+  height: calc(153.2 * var(--u));
 }
 /* photographed by scripts/bake-gate.mjs */
 .gateface {
@@ -607,35 +623,49 @@ a {
   max-width: none;
   margin-bottom: calc(32 * var(--u));
 }
-.ev__hosts {
-  font-size: calc(21 * var(--u) * var(--fz));
+/* One card, one voice: a serif and a script, ink and rose, and three text sizes
+   (--s small, --m names of people and places, --l the day and hour). */
+.ev {
+  --s: calc(18 * var(--u) * var(--fz));
+  --m: calc(20.5 * var(--u) * var(--fz));
+  --l: calc(25 * var(--u) * var(--fz));
+}
+.ev__hosts,
+.ev__parents span,
+.ev__place b {
+  display: block;
+  font-size: var(--m);
+  font-style: normal;
   font-weight: 700;
-  line-height: 1.24;
+  line-height: 1.26;
+  color: var(--ink);
 }
 .ev__hosts span,
-.ev__title span,
-.ev__parents span {
+.ev__title span {
   display: block;
+}
+.ev__line,
+.ev__place,
+.ev__couple i {
+  font-family: var(--serif);
+  font-size: var(--s);
+  font-weight: 500;
+  font-style: italic;
+  line-height: 1.3;
+  color: var(--ink);
 }
 .ev__line {
   margin-top: calc(7 * var(--u));
-  font-size: calc(17.5 * var(--u) * var(--fz));
-  font-style: italic;
-  line-height: 1.3;
-  color: var(--soft);
 }
 .ev__title {
   margin: calc(20 * var(--u)) 0 calc(13 * var(--u));
-  font-size: calc(35 * var(--u) * var(--fz));
+  margin-right: -0.1em;
+  font-size: calc(36 * var(--u) * var(--fz));
   font-weight: 600;
   letter-spacing: 0.1em;
-  margin-right: -0.1em;
   text-transform: uppercase;
   line-height: 1.34;
-  color: var(--olive);
-}
-.ev--walima .ev__title {
-  font-size: calc(40 * var(--u) * var(--fz));
+  color: var(--ink);
 }
 .ev__couple {
   display: grid;
@@ -647,72 +677,55 @@ a {
 }
 .ev__couple i {
   margin: calc(5 * var(--u)) 0 calc(1 * var(--u));
-  font: italic 500 0.42em/1 var(--serif);
-  color: var(--olive);
 }
 .ev__parents {
   margin-top: calc(12 * var(--u));
 }
-.ev__parents span {
-  font-style: normal;
-  font-weight: 600;
-  color: var(--ink);
-}
 .ev .rule {
   margin: calc(26 * var(--u)) 0 calc(20 * var(--u));
 }
-.ev__weekday {
-  font-size: calc(24 * var(--u) * var(--fz));
-  font-style: italic;
-  line-height: 1;
+.ev__weekday,
+.ev__month,
+.ev__time {
+  font-size: var(--l);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--ink);
 }
 /* The date, pressed into the paper */
 .ev__day {
   position: relative;
   width: max-content;
-  margin: calc(14 * var(--u)) auto 0;
-  font-size: calc(118 * var(--u) * var(--fz));
+  margin: calc(15 * var(--u)) auto 0;
+  font-size: calc(112 * var(--u) * var(--fz));
   font-weight: 500;
   line-height: 0.8;
   letter-spacing: -0.02em;
-  color: #b56f7a;
-  text-shadow: -0.5px -1px 0 #fffdf6, 0 1px 0 #96505c, 1px 2px 2px rgba(98, 50, 54, 0.35);
+  color: var(--rose);
+  text-shadow: -0.5px -1px 0 #fffdf6, 0 1px 0 #7d4450, 1px 2px 2px rgba(98, 50, 54, 0.32);
 }
 .ev__day sup {
   position: absolute;
   left: 100%;
   top: 0.12em;
   margin-left: 0.1em;
-  font-size: 0.24em;
-  font-weight: 600;
+  font-size: 0.223em;
+  font-weight: 700;
   line-height: 1;
   letter-spacing: 0;
 }
 .ev__month {
-  margin-top: calc(11 * var(--u));
-  font-size: calc(27 * var(--u) * var(--fz));
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
+  margin-top: calc(12 * var(--u));
 }
 .ev__time {
   margin-top: calc(9 * var(--u));
   padding: calc(6 * var(--u)) 0 calc(7 * var(--u));
-  border-block: 1px solid rgba(180, 147, 90, 0.65);
-  font-size: calc(25 * var(--u) * var(--fz));
-  font-weight: 700;
-  line-height: 1.1;
-  color: var(--olive);
+  border-top: 1px solid rgba(180, 147, 90, 0.65);
+  border-bottom: 1px solid rgba(180, 147, 90, 0.65);
   white-space: nowrap;
 }
 .ev__place {
   margin-top: calc(14 * var(--u));
-  font-size: calc(18.5 * var(--u) * var(--fz));
-  line-height: 1.3;
-}
-.ev__place b {
-  display: block;
-  font-size: 1.12em;
 }
 /* Slips tucked in from the sides, over the edges of the card */
 .side {
@@ -731,7 +744,7 @@ a {
 }
 .count h3 {
   font: 400 calc(27 * var(--u) * var(--fz)) / 1.1 var(--script);
-  color: #3f4b36;
+  color: var(--ink);
 }
 .count [role='timer'] {
   display: grid;
@@ -758,7 +771,7 @@ a {
   font-size: calc(17.5 * var(--u) * var(--fz));
   font-weight: 700;
   line-height: 1.25;
-  color: var(--olive);
+  color: var(--ink);
 }
 /* Three moments, scattered: one large, two small */
 .moments {
@@ -826,9 +839,9 @@ a {
 .fan__strip {
   --len: 182;
   position: absolute;
-  left: calc(50% - 30 * var(--u));
+  left: calc(50% - 34 * var(--u));
   bottom: calc(144 * var(--u));
-  width: calc(60 * var(--u));
+  width: calc(68 * var(--u));
   height: calc(var(--len) * var(--u));
   padding-top: calc(13 * var(--u));
   transform: rotate(var(--a));
@@ -849,21 +862,26 @@ a {
 }
 .fan__strip span {
   display: block;
-  margin-inline: calc(-3 * var(--u));
-  font-size: calc(12.6 * var(--u) * var(--fz));
+  font-size: calc(11.8 * var(--u) * var(--fz));
   font-weight: 700;
-  line-height: 1.02;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
 }
 .fan__strip--g span {
   transform: rotate(180deg);
+}
+.fan__pin::before,
+.tag__eyelet::before {
+  content: '';
+  display: block;
+  padding-top: 100%;
 }
 .fan__pin {
   position: absolute;
   left: calc(50% - 8 * var(--u));
   bottom: calc(150 * var(--u));
   width: calc(16 * var(--u));
-  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fbf1d4, #c9a768 45%, #8a6a38);
   box-shadow: 0 2px 3px rgba(60, 40, 20, 0.4);
@@ -938,7 +956,6 @@ a {
 .postcard a {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   min-height: 44px;
   padding: 0 12px calc(14 * var(--u));
   font-size: calc(17 * var(--u) * var(--fz));
@@ -951,6 +968,7 @@ a {
   padding-bottom: calc(18 * var(--u));
 }
 .postcard a svg {
+  margin-left: 5px;
   width: 0.58em;
 }
 .postcard--wide img {
@@ -1027,7 +1045,6 @@ a {
   position: absolute;
   top: calc(18 * var(--u));
   width: calc(15 * var(--u));
-  aspect-ratio: 1;
   border-radius: 50%;
   background: radial-gradient(circle, #8d6a5c 0 26%, transparent 30%), linear-gradient(130deg, #a17e48, #f0dfb0 45%, #a17e48);
   box-shadow: 0 1px 2px rgba(60, 40, 20, 0.4);
@@ -1093,6 +1110,27 @@ a {
   left: 0;
   border-radius: 0 72% 0 72%;
   background: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.5) 0 12%, transparent 42%), var(--c);
+}
+.is-turning .strand,
+.is-turning .swag,
+.is-turning .charm,
+.is-turning .illum--shine {
+  animation-play-state: paused;
+}
+/* iOS 13 and earlier cannot read WebP */
+.no-webp {
+  --paper: url('/legacy/art/paper.png');
+  --jaal: url('/legacy/art/cloth-rose.png');
+  --jaal-sage: url('/legacy/art/cloth-sage.png');
+}
+.no-webp .mono {
+  --m: url('/legacy/art/monogram.png');
+}
+.no-webp .bismillah {
+  --m: url('/legacy/art/bismillah.png');
+}
+.no-webp .ground--wash {
+  background-image: linear-gradient(rgba(241, 231, 220, 0) calc(100% - 40 * var(--vh)), #f1e7dc), url('/legacy/art/wash.png');
 }
 .is-lite .strand,
 .is-lite .swag,

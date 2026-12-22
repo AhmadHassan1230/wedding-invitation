@@ -5,6 +5,6 @@ import { defineConfig } from 'vite'
 export default defineConfig({
   base: './',
   // old phones and in-app browsers included
-  build: { target: ['es2019', 'chrome87', 'safari14'], cssTarget: ['chrome87', 'safari14'] },
+  build: { target: ['es2018', 'chrome70', 'safari12'], cssTarget: ['chrome70', 'safari12'] },
   plugins: [react()],
 })

@@ -15,6 +15,8 @@ the finished artwork the site needs is in `public/art/`.
 - **Artwork:** sources in `art-src/` (Antigravity) and `art-src/canva/` and `art-src/v4/`, `art-src/v6/`, `art-src/v8/`, `art-src/v9/` (generated in Canva).
   After changing any, run `node scripts/prepare-art.mjs`.
 - **Closed card:** baked to `public/gate/` by `node scripts/bake-gate.mjs` (dev server running). Rerun after changing its border, paper or painting.
+- **After any art change:** `node scripts/derive-art.mjs` makes the lighter @2x and old-iPhone copies.
+- **Music:** `public/audio/ambient.mp3` (48 s loop, already levelled and faded).
 - **WhatsApp cards + link preview:** `node scripts/render-cards.mjs` → `whatsapp-invites/*.png|jpg`
   and `public/og.jpg`. They render the live components (`src/StaticCards.tsx`), so edits to
   `content.ts` flow into the cards.
@@ -23,8 +25,7 @@ the finished artwork the site needs is in `public/art/`.
 
 - Live at https://diya-waleed-wedding-invitation.vercel.app (Vercel deploys every push to `main`). The preview
   image address in `index.html` must be absolute; update it if the domain changes.
-- Optional: drop a licensed instrumental at `public/audio/ambient.mp3`. Without it, a soft
-  generated drone plays after the seal is tapped (no mute icon, as chosen).
+- The song is a commercial recording: check the licence before wider use.
 
 ## Map of the code
 
