@@ -148,7 +148,7 @@ export function Countdown({ ev }: { ev: WeddingEvent }) {
 export function Postcard({ ev, painting, alt, extra, wide = false }: { ev: WeddingEvent; painting: string; alt: string; extra?: string; wide?: boolean }) {
   return (
     <Slip className={`postcard${wide ? ' postcard--wide' : ''}`} label={`Venue: ${ev.venue}`}>
-      <img src={art(painting)} alt={alt} loading="lazy" />
+      <img src={art(painting)} alt={alt} decoding="async" />
       <h3>{ev.venue}</h3>
       {extra && <p className="postcard__time">{extra}</p>}
       <address>
@@ -189,7 +189,7 @@ function Struck({ ev, stock }: { ev: WeddingEvent; stock: 'sage' | 'blush' }) {
 export function LaceRsvp({ ev }: { ev: WeddingEvent }) {
   return (
     <section className="rsvp" aria-label="Kindly RSVP">
-      <img src={art('lace-sage')} alt="" width={1100} height={793} loading="lazy" />
+      <img src={art('lace-sage')} alt="" width={1100} height={793} decoding="async" />
       <div className="rsvp__in">
         <Struck ev={ev} stock="sage" />
       </div>
@@ -214,7 +214,7 @@ export function TagRsvp({ ev }: { ev: WeddingEvent }) {
       }
     >
       <i className="tag__eyelet" />
-      <img className="tag__roundel" src={art('parrot-roundel')} alt="" width={700} height={704} loading="lazy" />
+      <img className="tag__roundel" src={art('parrot-roundel')} alt="" width={700} height={704} decoding="async" />
       <Struck ev={ev} stock="blush" />
     </Card>
   )

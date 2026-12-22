@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { art } from './pieces'
 
 /**
@@ -41,13 +41,13 @@ export function Swag({ from, to, sag, seed, children }: { from: [number, number]
     void loadRope().then((img) => {
       const cv = ref.current
       if (!live || !cv) return
-      const K = 4
+      const K = 3
       cv.width = Math.ceil(w * K)
       cv.height = Math.ceil(h * K)
       const c = cv.getContext('2d')!
       c.scale(K, K)
       const scale = img.height / BAND
-      const N = 260
+      const N = 200
       let run = ((seed * 37) % 90) + 2
       let last = at(0)
       for (let i = 1; i <= N; i++) {
@@ -62,6 +62,13 @@ export function Swag({ from, to, sag, seed, children }: { from: [number, number]
         run += d
         last = p
       }
+      // its own soft shadow, painted in once
+      c.setTransform(1, 0, 0, 1, 0, 0)
+      c.globalCompositeOperation = 'destination-over'
+      c.shadowColor = 'rgba(96,72,48,.32)'
+      c.shadowBlur = 7
+      c.shadowOffsetY = 5
+      c.drawImage(cv, 0, 0)
     })
     return () => {
       live = false
@@ -88,7 +95,7 @@ export function Swag({ from, to, sag, seed, children }: { from: [number, number]
 export function Strand({ x, y, len, n = 3, seed }: { x: number; y: number; len: number; n?: number; seed: number }) {
   return (
     <span className="strand" style={{ left: u(x - 9.5), top: u(y), width: u(19), height: u(len), ...pace(seed) }}>
-      <img className="swing" src={art(`garland-${n}`)} alt="" />
+      <img src={art(`garland-${n}`)} alt="" />
     </span>
   )
 }
@@ -97,19 +104,32 @@ export function Strand({ x, y, len, n = 3, seed }: { x: number; y: number; len: 
 export function Charm({ kind, w, seed }: { kind: 'bell' | 'lantern'; w: number; seed: number }) {
   return (
     <span className="charm" style={{ width: u(w), left: u(-w / 2), ...pace(seed) }}>
-      <img className="swing" src={art(`charm-${kind}`)} alt="" />
+      <img src={art(`charm-${kind}`)} alt="" />
     </span>
   )
 }
 
+/** Garlands sway only while they are on the screen. */
+function useLive() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [live, setLive] = useState(false)
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setLive(e.isIntersecting), { rootMargin: '80px' })
+    io.observe(ref.current!)
+    return () => io.disconnect()
+  }, [])
+  return [ref, live ? ' is-live' : ''] as const
+}
+
 export function Roses({ x, y, w = 36, flip = false }: { x: number; y: number; w?: number; flip?: boolean }) {
-  return <img className="roses" src={art('rose-cluster')} alt="" style={{ left: u(x - w / 2), top: u(y - w / 2), width: u(w), scale: flip ? '-1 1' : undefined }} />
+  return <img className="roses" src={art('rose-cluster')} alt="" style={{ left: u(x - w / 2), top: u(y - w / 2), width: u(w), transform: flip ? 'scaleX(-1)' : undefined }} />
 }
 
 /** The full composition, 330 units wide, hung from the edge above it. */
 export function Toran({ className }: { className: string }) {
+  const [ref, live] = useLive()
   return (
-    <div className={`toran ${className}`} aria-hidden="true">
+    <div ref={ref} className={`toran ${className}${live}`} aria-hidden="true">
       <Strand x={14} y={2} len={168} seed={1} />
       <Strand x={316} y={2} len={176} n={5} seed={2} />
       <Strand x={56} y={26} len={92} n={1} seed={3} />
@@ -140,8 +160,9 @@ export function Toran({ className }: { className: string }) {
 /** One flowering bough reaching in from the edge of the screen, with jasmine tied along it. */
 export function Bough({ side }: { side: 'l' | 'r' }) {
   const s = side === 'l' ? 0 : 40
+  const [ref, live] = useLive()
   return (
-    <div className={`bough bough--${side}`} aria-hidden="true">
+    <div ref={ref} className={`bough bough--${side}${live}`} aria-hidden="true">
       <Strand x={18} y={36} len={108} seed={s + 21} />
       <Strand x={37} y={29} len={72} n={1} seed={s + 22} />
       <Swag from={[48, 24]} to={[96, 34]} sag={26} seed={s + 23} />
@@ -158,8 +179,9 @@ export function Bough({ side }: { side: 'l' | 'r' }) {
 
 /** Two parrots bringing a garland between them. */
 export function Bearers() {
+  const [ref, live] = useLive()
   return (
-    <div className="bearers" aria-hidden="true">
+    <div ref={ref} className={`bearers${live}`} aria-hidden="true">
       <div className="bearers__in">
         <Strand x={168} y={122} len={50} n={1} seed={61} />
         <Strand x={202} y={122} len={50} n={5} seed={62} />

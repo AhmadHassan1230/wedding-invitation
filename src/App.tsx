@@ -35,6 +35,51 @@ function Invitation({ start }: { start: boolean }) {
     document.documentElement.classList.toggle('is-sealed', !open)
   }, [open])
 
+  // Pictures are decoded in quiet moments before they are needed, so none is unpacked mid-scroll
+  useEffect(() => {
+    let live = true
+    const id = window.setTimeout(async () => {
+      for (const img of main.current?.querySelectorAll('img') ?? []) {
+        if (!live) return
+        await img.decode?.().catch(() => {})
+        await new Promise((r) => window.setTimeout(r, 30))
+      }
+    }, 1200)
+    return () => {
+      live = false
+      window.clearTimeout(id)
+    }
+  }, [])
+
+  // Safety net: if a phone still can't keep up, ornament motion rests and the cards stay smooth
+  useEffect(() => {
+    let raf = 0
+    let last = 0
+    let slow = 0
+    let seen = 0
+    const tick = (t: number) => {
+      const d = t - last
+      last = t
+      if (d < 400) {
+        seen++
+        if (d > 45) slow++
+      }
+      if (seen >= 90) {
+        if (slow > 24) {
+          document.documentElement.classList.add('is-lite')
+          return
+        }
+        seen = slow = 0
+      }
+      raf = requestAnimationFrame(tick)
+    }
+    const id = window.setTimeout(() => (raf = requestAnimationFrame(tick)), 1500)
+    return () => {
+      window.clearTimeout(id)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
   // Scrolling all the way back up folds the card closed again
   useEffect(() => {
     if (!open) return
@@ -56,38 +101,20 @@ function Invitation({ start }: { start: boolean }) {
 
   useLayoutEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    let rest = 0
     const ctx = gsap.context(() => {
       gsap.utils.toArray<HTMLElement>('.laid__move').forEach((el) =>
         gsap.from(el, {
           x: () => (Number(el.dataset.x) * window.innerWidth) / 100,
           y: 90,
           rotation: Number(el.dataset.turn),
-          scale: 1.07,
+          // the big cards only slide and turn; scaling them would redraw them every frame
+          scale: el.parentElement!.classList.contains('big') || el.parentElement!.classList.contains('last') ? 1 : 1.07,
           autoAlpha: 0,
           duration: 1.35,
           ease: 'back.out(1.15)',
           scrollTrigger: { trigger: el.parentElement, start: 'top 90%', toggleActions: 'play none none reverse' },
         }),
       )
-      // Garlands lag behind the page and swing back
-      const kick = [
-        ...gsap.utils.toArray<HTMLElement>('.swing').map((el, i) => ({ to: gsap.quickTo(el, 'rotation', { duration: 0.8 + ((i * 7) % 10) / 9, ease: 'power2.out' }), k: 0.7 + ((i * 3) % 5) / 6 })),
-        ...gsap.utils.toArray<HTMLElement>('.swag__in').map((el, i) => ({ to: gsap.quickTo(el, 'skewX', { duration: 1 + ((i * 5) % 8) / 9, ease: 'power2.out' }), k: -0.42 - ((i * 3) % 4) / 12 })),
-      ]
-      ScrollTrigger.create({
-        start: 0,
-        end: 'max',
-        onUpdate: (st) => {
-          const v = gsap.utils.clamp(-9, 9, st.getVelocity() / -260)
-          kick.forEach((e) => e.to(v * e.k))
-          window.clearTimeout(rest)
-          rest = window.setTimeout(() => kick.forEach((e) => e.to(0)), 90)
-        },
-      })
-      // Light slides across the raised gold
-      gsap.to(document.documentElement, { '--sheen': 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.8 } })
-
       // Paintings stand up from the paper like a pop-up book
       gsap.utils.toArray<HTMLElement>('.hero, .ev__art').forEach((el) =>
         gsap.fromTo(
@@ -98,7 +125,7 @@ function Invitation({ start }: { start: boolean }) {
       )
       // The date is pressed into the paper
       gsap.utils.toArray<HTMLElement>('.ev__day').forEach((el) =>
-        gsap.fromTo(el, { scale: 1.7, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: 'power3.in', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 64%', scrub: 0.4 } }),
+        gsap.fromTo(el, { scale: 1.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: 'power3.in', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 64%', scrub: 0.4 } }),
       )
       // A gold thread runs from the Nikkah to lunch to the Rukhsati
       gsap.fromTo('.moments__reveal', { scaleX: 0 }, { scaleX: 1, ease: 'none', transformOrigin: '0 50%', scrollTrigger: { trigger: '.moments', start: 'top 80%', end: 'bottom 60%', scrub: 0.4 } })
@@ -127,6 +154,7 @@ function Invitation({ start }: { start: boolean }) {
     <main ref={main} className="suite">
       <Defs />
       <div className="ground ground--rose" />
+      <div className="ground ground--rose-end" />
 
       {/* The couple, folded inside the gatefold */}
       <section className="front" aria-label="Invitation">

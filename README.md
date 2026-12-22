@@ -14,6 +14,7 @@ the finished artwork the site needs is in `public/art/`.
 - **All guest-facing text:** `src/content.ts` (names, hosts, dates, venues, programme, RSVP).
 - **Artwork:** sources in `art-src/` (Antigravity) and `art-src/canva/` and `art-src/v4/`, `art-src/v6/`, `art-src/v8/`, `art-src/v9/` (generated in Canva).
   After changing any, run `node scripts/prepare-art.mjs`.
+- **Closed card:** baked to `public/gate/` by `node scripts/bake-gate.mjs` (dev server running). Rerun after changing its border, paper or painting.
 - **WhatsApp cards + link preview:** `node scripts/render-cards.mjs` → `whatsapp-invites/*.png|jpg`
   and `public/og.jpg`. They render the live components (`src/StaticCards.tsx`), so edits to
   `content.ts` flow into the cards.

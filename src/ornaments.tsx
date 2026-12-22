@@ -39,14 +39,6 @@ export function Defs() {
           <path d="M9 0 V2 M9 16 V18 M0 9 H2 M16 9 H18" stroke="#c9a66b" strokeWidth=".8" />
         </pattern>
         <pattern id="kashi-2x" href="#kashi" patternTransform="scale(2)" />
-        {/* Block print: edges wobble slightly and ink drops out in tiny speckles */}
-        <filter id="ink" x="-2%" y="-2%" width="104%" height="104%">
-          <feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="3" result="n" />
-          <feDisplacementMap in="SourceGraphic" in2="n" scale="1.2" xChannelSelector="R" yChannelSelector="G" result="d" />
-          <feTurbulence type="fractalNoise" baseFrequency="1.9" numOctaves="1" seed="11" result="s" />
-          <feColorMatrix in="s" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -1.7 1.95" result="holes" />
-          <feComposite in="d" in2="holes" operator="in" />
-        </filter>
       </defs>
     </svg>
   )
@@ -123,6 +115,27 @@ const INKS: Record<Stock, { a: string; b: string; c: string }> = {
 }
 
 export const GILT = 27
+
+/** The card's shadow, painted once at low resolution. A live blur would be recomputed every frame the card moves. */
+function Shadow({ d, w, h }: { d: string; w: number; h: number }) {
+  const ref = useRef<HTMLCanvasElement>(null)
+  useLayoutEffect(() => {
+    const cv = ref.current!
+    const k = 0.5
+    cv.width = (w + 60) * k
+    cv.height = (h + 60) * k
+    const c = cv.getContext('2d')!
+    c.setTransform(k, 0, 0, k, 30 * k, 30 * k)
+    // drawn far to the left, so only its shadow lands on the canvas
+    c.shadowColor = 'rgba(92,58,50,.34)'
+    c.shadowBlur = 20 * k
+    c.shadowOffsetX = 4000 * k
+    c.shadowOffsetY = 8 * k
+    c.translate(-4000, 0)
+    c.fill(new Path2D(d))
+  }, [d, w, h])
+  return <canvas ref={ref} className="card__shadow" style={{ width: w + 60, height: h + 60 }} />
+}
 
 /* ───────────────────────── Card ───────────────────────── */
 
@@ -281,6 +294,7 @@ export function Card({
       aria-label={label}
       role={label ? 'group' : undefined}
     >
+      {geo && <Shadow d={geo.clip} w={geo.w} h={geo.h} />}
       {extra}
       <div ref={ref} className="card__body" style={geo ? { clipPath: `path('${geo.clip}')` } : undefined}>
         <div className="card__paper" aria-hidden="true" />
@@ -288,7 +302,7 @@ export function Card({
         {geo && border === 'gilt' && band && <Illumination src={`${import.meta.env.BASE_URL}art/border-${band}.webp`} shape={shape} w={geo.w} h={geo.h} inset={6.5 * k} band={GILT * k} />}
         {geo && (
           <svg className="card__print" width={geo.w} height={geo.h} viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
-            <g filter="url(#ink)">{geo.bands}</g>
+            <g>{geo.bands}</g>
           </svg>
         )}
         <div className="card__content">{children}</div>

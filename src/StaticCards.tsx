@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
 import { intro, shendi, walima, type WeddingEvent } from './content'
+import { outline, toPath } from './geometry'
+import { Illumination } from './Illumination'
 import { Card, Defs } from './ornaments'
 import { art, EventText, Monogram } from './pieces'
 
@@ -28,10 +30,35 @@ function EventCard({ ev }: { ev: WeddingEvent }) {
   )
 }
 
+/** The closed card's paper, border and embossing: photographed by scripts/bake-gate.mjs. */
+function GateFace() {
+  const [w, h] = [340, 673]
+  const at = (d: number) => toPath(outline('arch', w, h, d, 2.5))
+  return (
+    <div className="gateface">
+      <span className="gateface__emboss" style={{ clipPath: `path('${at(41)}')` }} />
+      <Illumination src={`${import.meta.env.BASE_URL}art/border-sage.webp`} shape="arch" w={w} h={h} inset={6.5} band={28} />
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        {[3.6, 37, 40.5].map((d, i) => (
+          <path key={d} d={at(d)} strokeWidth={[0.9, 1.3, 0.6][i]} />
+        ))}
+      </svg>
+    </div>
+  )
+}
+
 export function StaticCard({ which }: { which: string }) {
   useEffect(() => {
     document.documentElement.classList.add('is-static')
   }, [])
+  if (which === 'liner') return <div className="gateface gateface--liner" />
+  if (which === 'gate')
+    return (
+      <>
+        <Defs />
+        <GateFace />
+      </>
+    )
   return (
     <>
       <Defs />

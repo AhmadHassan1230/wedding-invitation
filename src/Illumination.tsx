@@ -42,7 +42,7 @@ type Props = { src: string; shape: ShapeKind; w: number; h: number; inset: numbe
 /**
  * A painted, gold-embossed margin bent around any die-cut outline. The strip is laid in
  * thin slices along the shape and mirrored about its top centre, like a hand-set border.
- * A second canvas holds only the gold; CSS slides a soft light across it with the scroll.
+ * A second canvas holds only the lit gold; it is painted once and simply fades, which costs a phone nothing.
  */
 export function Illumination({ src, shape, w, h, inset, band }: Props) {
   const base = useRef<HTMLCanvasElement>(null)
@@ -78,10 +78,11 @@ export function Illumination({ src, shape, w, h, inset, band }: Props) {
         [base.current, img],
         [shine.current, gold],
       ] as const) {
-        cv.width = w * dpr
-        cv.height = h * dpr
+        const q = art === img ? dpr : 1.25
+        cv.width = w * q
+        cv.height = h * q
         const c = cv.getContext('2d')!
-        c.scale(dpr, dpr)
+        c.scale(q, q)
         for (let i = 0; i < n; i++) {
           const p = pts[(top + i) % n]
           const a = pts[(top + i - 3 + n) % n]
@@ -116,6 +117,16 @@ export function Illumination({ src, shape, w, h, inset, band }: Props) {
             c.lineWidth = 0.9
             c.strokeRect(-cs / 2 + 0.4, -cs / 2 + 0.4, cs - 0.8, cs - 0.8)
           }
+          c.restore()
+        }
+        if (cv === shine.current) {
+          // soft diagonal bands of light across the gilding
+          c.globalCompositeOperation = 'destination-in'
+          const g = c.createLinearGradient(0, 0, w * 0.55, h)
+          for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(0,0,0,${i % 4 === 2 ? 1 : i % 2 ? 0.3 : 0})`)
+          c.save()
+          c.fillStyle = g
+          c.fillRect(0, 0, w, h)
           c.restore()
         }
       }

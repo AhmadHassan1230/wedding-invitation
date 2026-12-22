@@ -89,6 +89,26 @@ const ink = async (input, width, gamma = 1) => {
 
 const V6 = path.join(ROOT, 'art-src/v6')
 
+/** A soft painted shadow inside the picture itself, so phones never have to compute one. */
+const grounded = async (p, blur = 3, dy = 4) => {
+  const b = await p.png().toBuffer()
+  const { width, height } = await sharp(b).metadata()
+  const a = await sharp(b).extractChannel(3).linear(0.3, 0).blur(blur).toBuffer()
+  const sh = await sharp({ create: { width, height, channels: 3, background: '#604830' } }).joinChannel(a).png().toBuffer()
+  const low = await sharp({ create: { width, height: height + dy, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: sh, left: 0, top: dy }]).png().toBuffer()
+  return sharp(await sharp(low).extract({ left: 0, top: 0, width, height }).composite([{ input: b }]).png().toBuffer())
+}
+
+/* ── The block-printed cloth, as one tile ── */
+{
+  const { jaalTile } = await import('../src/textile.ts')
+  for (const [name, o] of [['cloth-rose', {}], ['cloth-sage', { ground: '#dfe3d3', line: '#a9b39b', head: '#cf9aa0', leaf: '#8e9b82', accent: '#e9eee0' }]]) {
+    // the print's speckle is drawn per tile, so three by three keeps the middle one seamless
+    await chromeShot(`<div style='width:648px;height:936px;background:${jaalTile(o).replaceAll("'", '%27')} 0 0/216px 312px'></div>`, '648,936', `/tmp/dw-${name}.png`)
+    await write(sharp(await sharp(`/tmp/dw-${name}.png`).extract({ left: 216, top: 312, width: 216, height: 312 }).png().toBuffer()), `${name}.webp`, { quality: 88 })
+  }
+}
+
 /* ── Outside of the gatefold, and the watercolour ground ── */
 const V9 = path.join(ROOT, 'art-src/v9')
 // The closed card is one whole painting on white, printed onto the paper with a multiply blend: nothing is cut out.
@@ -186,15 +206,15 @@ const tight = async (i, box) => {
 }
 {
   const t = unscreen(await screenOf(path.join(V9, 'toran.png'), blue, 40), blue)
-  const piece = async (box, name, width, opt = {}) => write((await tight({ ...t }, box)).resize({ width }).modulate({ saturation: opt.sat ?? 0.8, brightness: 1.03 }), name, { quality: 88 })
+  const piece = async (box, name, width, opt = {}) => write(await grounded((await tight({ ...t }, box)).resize({ width }).modulate({ saturation: opt.sat ?? 0.8, brightness: 1.03 }), 2, 2), name, { quality: 88 })
   await piece({ left: 490, top: 588, width: 130, height: 200 }, 'charm-bell.webp', 110)
   await piece({ left: 1372, top: 588, width: 130, height: 460 }, 'charm-lantern.webp', 110)
-  await write((await tight(unscreen(await screenOf(path.join(V9, 'roses.png'), blue, 25), blue))).resize({ width: 220 }).modulate({ saturation: 0.92, brightness: 1.03 }), 'rose-cluster.webp', { quality: 88 })
-  await write((await tight(unscreen(await screenOf(path.join(V9, 'bare-branch.png'), blue, 60), blue))).resize({ width: 900 }).modulate({ saturation: 0.85 }), 'bare-branch.webp', { quality: 84 })
+  await write(await grounded((await tight(unscreen(await screenOf(path.join(V9, 'roses.png'), blue, 25), blue))).resize({ width: 220 }).modulate({ saturation: 0.92, brightness: 1.03 })), 'rose-cluster.webp', { quality: 88 })
+  await write(await grounded((await tight(unscreen(await screenOf(path.join(V9, 'bare-branch.png'), blue, 60), blue))).resize({ width: 900 }).modulate({ saturation: 0.85 })), 'bare-branch.webp', { quality: 84 })
   const bird = unscreen(await screenOf(path.join(V9, 'parrot.png'), magenta, 60), magenta)
   // the neck ring caught the screen: hot pink → dusty rose
   for (let p = 0; p < bird.data.length; p += 4) if (bird.data[p] - bird.data[p + 1] > 40) { const [R, G, B] = bird.data.subarray(p, p + 3), m = (R + G + B) / 3; [0.25, 0.4, 0.75].forEach((k, j) => (bird.data[p + j] += (m - bird.data[p + j]) * k)) }
-  await write((await tight(bird)).resize({ width: 620 }).modulate({ saturation: 1.35, brightness: 0.94 }), 'parrot.webp', { quality: 84 })
+  await write(await grounded((await tight(bird)).resize({ width: 620 }).modulate({ saturation: 1.35, brightness: 0.94 })), 'parrot.webp', { quality: 84 })
 }
 
 /* ── Three moments, five garlands, three illuminated borders, the stage ── */
@@ -231,7 +251,7 @@ const colSums = (i) => { const s = new Array(i.w).fill(0); for (let y = 0; y < i
   for (const [i, [a, b]] of parts.entries()) {
     const box = { left: Math.max(0, a - 4), top: 0, width: Math.min(img.w - Math.max(0, a - 4), b - a + 8), height: img.h }
     const cut = await sharp(await toSharp(img).extract(box).png().toBuffer()).trim({ threshold: 0 }).png().toBuffer()
-    if ([0, 2, 4].includes(i)) await write(sharp(cut).resize({ height: 1200 }), `garland-${i + 1}.webp`, { quality: 84 })
+    if ([0, 2, 4].includes(i)) await write(await grounded(sharp(cut).resize({ height: 1000 }), 2.5, 3), `garland-${i + 1}.webp`, { quality: 84 })
     if (i === 2) {
       const m = await sharp(cut).metadata()
       const pad = Math.round(m.width * 0.17)
@@ -257,7 +277,7 @@ const colSums = (i) => { const s = new Array(i.w).fill(0); for (let y = 0; y < i
     await write(toSharp(strip), `border-${n}.webp`, { quality: 90 })
   }
 }
-await write(toSharp(pigment(await raw(await trimmed(path.join(V8, 'stage.png')), 1100))), 'venue-stage.webp')
+await write(toSharp(pigment(await raw(await trimmed(path.join(V8, 'stage.png')), 1100))), 'venue-stage.webp', { quality: 72, alphaQuality: 60 })
 
 /* ── Lace RSVP cards: sage, and the same lace in blush ── */
 {
@@ -292,7 +312,12 @@ await write(toSharp(pigment(await raw(await trimmed(path.join(V8, 'stage.png')),
 }
 
 /* ── Kept from earlier rounds ── */
-await write(sharp(await toSharp(flood(await raw(await agFile('walima_mughal_pavilion_'), 1000), 240)).png().toBuffer()).trim({ threshold: 0 }), 'walima-pavilion.webp')
+{
+  // printed into the sage card: multiplied here once, instead of on the phone
+  const i = await raw(await sharp(await toSharp(flood(await raw(await agFile('walima_mughal_pavilion_'), 1000), 240)).png().toBuffer()).trim({ threshold: 0 }).png().toBuffer())
+  for (let p = 0; p < i.data.length; p += 4) [232, 235, 219].forEach((c, j) => (i.data[p + j] = (i.data[p + j] * c) / 255))
+  await write(toSharp(i), 'walima-pavilion.webp')
+}
 await write(sharp(await toSharp(flood(await raw(await trimmed(path.join(CANVA, 'shendi-still-life.png')), 900), 238)).png().toBuffer()).trim({ threshold: 0 }), 'shendi-still-life.webp')
 await write(toSharp(pigment(await raw(await trimmed(path.join(CANVA, 'parrots-flight.png')), 700))), 'parrots-flight.webp')
 await write(sharp(await toSharp(flood(await raw(await trimmed(path.join(CANVA, 'parrot-roundel.png')), 700), 240)).png().toBuffer()).trim({ threshold: 0 }), 'parrot-roundel.webp')
@@ -308,7 +333,7 @@ await write(sharp(await toSharp(flood(await raw(await trimmed(path.join(CANVA, '
   }
   await write(toSharp(pigment(b)), 'carnation-boota.webp')
 }
-await write(toSharp(pigment(await raw(await agFile('naturals_amphitheatre_vignette_'), 900))).trim({ threshold: 0 }), 'venue-naturals.webp')
+await write(toSharp(pigment(await raw(await agFile('naturals_amphitheatre_vignette_'), 900))).trim({ threshold: 0 }), 'venue-naturals.webp', { quality: 76, alphaQuality: 60 })
 
 /* ── Bismillah: Scheherazade's compact ligature (U+FDFD), never drawn by an image model ── */
 await chromeShot('<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Scheherazade+New&display=block"><div style="font:400px/1.8 Scheherazade New;text-align:center">\uFDFD</div>', '1600,900', '/tmp/dw-bis.png')
@@ -369,7 +394,7 @@ async function relief(mask, name, { soft = 3, fine = 1, depth = 1, raised = true
   const mono = await sharp(await sharp(out('monogram.webp')).trim({ threshold: 40 }).toBuffer()).resize({ width: 560 }).png().toBuffer()
   const mh = (await sharp(mono).metadata()).height
   const plateArt = await sharp(frame).composite([{ input: mono, left: 220, top: Math.round(600 - mh / 2) }]).png().toBuffer()
-  await relief(plateArt, 'emboss-dw.webp', { soft: 5, fine: 1.8, depth: 1.45, ink: [176, 120, 116], shade: [122, 84, 68], fill: 0.12, width: 760 })
+  await relief(plateArt, 'emboss-dw.webp', { soft: 5, fine: 1.8, depth: 1.45, ink: [176, 120, 116], shade: [122, 84, 68], fill: 0.12, width: 600 })
 
   // the closed card's paper: a faint Mughal jaal struck into the sheet, and a shamsa behind the seal
   const { jaalTile } = await import('../src/textile.ts')
