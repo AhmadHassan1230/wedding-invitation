@@ -29,10 +29,11 @@ function petals() {
  * is stuck to the left one and travels with it. `open` plays the hinge forwards or back,
  * so the card closes again when a guest scrolls all the way up.
  */
-export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: boolean; onOpen: () => void }) {
+export function Gatefold({ open, instant, onReady, onOpen }: { open: boolean; instant: boolean; onReady: () => void; onOpen: () => void }) {
   const root = useRef<HTMLDivElement>(null)
   const tl = useRef<gsap.core.Timeline | null>(null)
   const finish = useRef(() => {})
+  const ready = useRef(false)
 
   useLayoutEffect(() => {
     const el = root.current!
@@ -61,29 +62,63 @@ export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: bo
     if (instant) {
       tl.current.progress(1)
       turn()
-    } else if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    }
+    const calm = instant || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const pieces = q('.flap__paper, .flap__grow, .flap__seal')
+    const whole = q('.flap__whole')
+    const hint = q('.gate__hint span')
+    // The pieces of the entrance hand over to one finished picture per flap, seal included. It has been
+    // lying there invisibly, already decoded, so the change cannot blink; the pieces go a moment later.
+    finish.current = () => {
+      window.clearTimeout(late)
+      gsap.killTweensOf([el, ...q('.flap__garden'), ...pieces, ...hint])
+      gsap.set(whole, { opacity: 1 })
+      gsap.set([el, ...hint], { clearProps: 'transform,opacity' })
+      late = window.setTimeout(() => gsap.set(pieces, { display: 'none' }), 160)
+      finish.current = () => {}
+    }
+    if (!calm) {
+      gsap.set(q('.flap__garden'), { yPercent: -100 })
+      gsap.set(q('.flap__grow'), { yPercent: 100 })
+      gsap.set(q('.flap__seal'), { scale: 1.7, opacity: 0 })
+      gsap.set(hint, { opacity: 0 })
+    }
+    let live = true
+    // The card stays out of sight until every picture of its cover is decoded and can be painted at once.
+    const imgs = q('.flap img') as unknown as HTMLImageElement[]
+    const loaded = (img: HTMLImageElement) =>
+      new Promise<void>((done) => {
+        const then = () => (img.decode ? img.decode().then(done, () => done()) : done())
+        if (img.complete && img.naturalWidth) then()
+        else {
+          img.addEventListener('load', then, { once: true })
+          img.addEventListener('error', () => done(), { once: true })
+        }
+      })
+    const begin = () => {
+      if (!live || ready.current) return
+      ready.current = true
+      onReady()
+      if (calm) return finish.current()
       // First sight: the garden grows up both sides, then the seal is pressed into the card
       // (a window sliding up while the picture inside slides down: only movement, so it is light on any phone)
-      gsap.fromTo(q('.flap__garden'), { yPercent: -100 }, { yPercent: 0, duration: 1.8, delay: 0.15, ease: 'power2.inOut' })
-      gsap.fromTo(q('.flap__grow'), { yPercent: 100 }, { yPercent: 0, duration: 1.8, delay: 0.15, ease: 'power2.inOut' })
-      gsap.fromTo(q('.flap__seal'), { scale: 1.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, delay: 1.45, ease: 'power3.in' })
-      gsap.fromTo(el, { scale: 1 }, { scale: 0.988, duration: 0.09, delay: 1.93, repeat: 1, yoyo: true })
-      gsap.fromTo(q('.gate__hint span'), { opacity: 0 }, { opacity: 1, duration: 0.8, delay: 2.05 })
-      // However slow the phone, the finished card is in place within four seconds, or at the first tap
-      const moving = [el, ...q('.flap__garden, .flap__grow, .flap__seal, .gate__hint span')]
-      finish.current = () => {
-        window.clearTimeout(late)
-        gsap.killTweensOf(moving)
-        gsap.set(moving, { clearProps: 'transform,opacity' })
-        gsap.set(q('.flap__paper'), { display: 'none' })
-        finish.current = () => {}
-      }
-      late = window.setTimeout(() => finish.current(), 4000)
+      gsap.to(q('.flap__garden'), { yPercent: 0, duration: 1.8, delay: 0.35, ease: 'power2.inOut' })
+      gsap.to(q('.flap__grow'), { yPercent: 0, duration: 1.8, delay: 0.35, ease: 'power2.inOut' })
+      gsap.to(q('.flap__seal'), { scale: 1, opacity: 1, duration: 0.5, delay: 1.65, ease: 'power3.in' })
+      gsap.fromTo(el, { scale: 1 }, { scale: 0.988, duration: 0.09, delay: 2.13, repeat: 1, yoyo: true })
+      gsap.to(hint, { opacity: 1, duration: 0.8, delay: 2.25 })
+      late = window.setTimeout(() => finish.current(), 3400)
     }
+    void Promise.all(imgs.map(loaded)).then(begin)
+    const giveUp = window.setTimeout(begin, 15000)
     return () => {
+      live = false
+      window.clearTimeout(giveUp)
       window.clearTimeout(late)
       tl.current?.kill()
     }
+    // onReady is a state setter: it never changes
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [instant])
 
   useLayoutEffect(() => {
@@ -95,7 +130,7 @@ export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: bo
   }, [open])
 
   const tap = () => {
-    if (open) return
+    if (open || !ready.current) return
     finish.current()
     startAmbient()
     navigator.vibrate?.(12)
@@ -119,6 +154,7 @@ export function Gatefold({ open, instant, onOpen }: { open: boolean; instant: bo
           <img className="flap__back" {...face('liner', s)} />
           <img className="flap__shade" {...face('shade', s)} />
           {s === 'l' && <img className="flap__front flap__seal" src={art('seal')} alt="" draggable={false} />}
+          <img className={`flap__front flap__whole flap__whole--${s}`} {...face(s === 'l' ? 'sealed' : 'garden', s)} />
         </div>
       ))}
       {!open && <button className="gate__hit" type="button" onClick={tap} aria-label="Open the invitation" />}

@@ -95,7 +95,7 @@ a {
 .ground--rose {
   bottom: auto;
   height: calc(165 * var(--vh));
-  background: linear-gradient(rgba(241, 231, 220, 0) 62%, #f1e7dc), var(--jaal) 50% 0 / 72px 104px;
+  background: linear-gradient(rgba(241, 231, 220, 0) 62%, #f1e7dc), var(--jaal) 50% 0 / 72px 104px #ead8d1;
 }
 .ground--rose-end {
   top: auto;
@@ -250,6 +250,19 @@ a {
   justify-items: center;
   font: 400 calc(60 * var(--u) * var(--fz)) / 0.98 var(--script);
   color: var(--rose);
+}
+/* The script leans far outside its own letters. While a line fades in, iPhones draw it on a layer no bigger
+   than its box and trim the rest, so the box is made generously larger than the word. */
+.front__names {
+  align-self: stretch;
+  margin-left: calc(-22 * var(--u));
+  margin-right: calc(-22 * var(--u));
+}
+.front__names span,
+.ev__couple span {
+  display: block;
+  padding: 0.2em 0.5em;
+  margin: -0.2em -0.5em;
 }
 .front__names i {
   margin: calc(15 * var(--u)) 0 calc(7 * var(--u));
@@ -515,6 +528,19 @@ a {
   width: 100%;
   height: 100%;
   max-width: none;
+}
+/* the finished flaps: decoded and waiting, shown when the entrance ends */
+.flap .flap__whole {
+  opacity: 0.001;
+}
+.flap .flap__whole--l {
+  width: calc(232 / 180 * 100%);
+}
+.is-waiting > *:not(.ground) {
+  opacity: 0;
+}
+.suite > *:not(.ground) {
+  transition: opacity 0.45s;
 }
 .flap__grow {
   position: absolute;
@@ -1323,4 +1349,14 @@ html.is-static:has(.still--og) body,
 .og__line {
   font-size: 16.5px;
   font-weight: 600;
+}
+
+/* Narrow phones: the border keeps its width, so the two longest lines step down a touch */
+@media (max-width: 374px) {
+  .ev {
+    --m: calc(19 * var(--u) * var(--fz));
+  }
+  .ev__couple {
+    font-size: calc(47 * var(--u) * var(--fz));
+  }
 }

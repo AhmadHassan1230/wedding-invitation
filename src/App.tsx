@@ -29,6 +29,8 @@ export default function App() {
 
 function Invitation({ start }: { start: boolean }) {
   const [open, setOpen] = useState(start)
+  const [ready, setReady] = useState(false)
+  const dressed = useRef(false)
   const main = useRef<HTMLElement>(null)
 
   useLayoutEffect(() => {
@@ -122,9 +124,12 @@ function Invitation({ start }: { start: boolean }) {
 
   // The first card composes itself behind the opening flaps
   useLayoutEffect(() => {
+    // on arrival the inside is simply blank: nothing may fade out where a guest could see it
+    const now = !dressed.current && !open
+    dressed.current = true
     // The carnation grows out of the paper as the flaps open
-    gsap.to('.front__boota', { clipPath: open ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', duration: open ? 1.9 : 0.3, delay: open ? 1.5 : 0.6, ease: 'power2.inOut', overwrite: true })
-    gsap.to('.front__card .card__content > *:not(.front__boota):not(.front__down)', { autoAlpha: open ? 1 : 0, y: open ? 0 : 14, duration: open ? 0.9 : 0.4, delay: open ? 0.8 : 0.5, stagger: open ? 0.14 : 0, ease: 'power2.out', overwrite: true })
+    gsap.to('.front__boota', { clipPath: open ? 'inset(0% 0% 0% 0%)' : 'inset(100% 0% 0% 0%)', duration: now ? 0 : open ? 1.9 : 0.3, delay: now ? 0 : open ? 1.5 : 0.6, ease: 'power2.inOut', overwrite: true })
+    gsap.to('.front__card .card__content > *:not(.front__boota):not(.front__down)', { autoAlpha: open ? 1 : 0, y: open ? 0 : 14, duration: now ? 0 : open ? 0.9 : 0.4, delay: now ? 0 : open ? 0.8 : 0.5, stagger: open ? 0.14 : 0, ease: 'power2.out', overwrite: true })
   }, [open])
 
   useLayoutEffect(() => {
@@ -179,7 +184,7 @@ function Invitation({ start }: { start: boolean }) {
   }, [])
 
   return (
-    <main ref={main} className="suite">
+    <main ref={main} className={`suite${ready ? '' : ' is-waiting'}`}>
       <Defs />
       <div className="ground ground--rose" />
       <div className="ground ground--rose-end" />
@@ -211,7 +216,7 @@ function Invitation({ start }: { start: boolean }) {
                 ))}
               </span>
             </Card>
-            <Gatefold open={open} instant={start} onOpen={() => setOpen(true)} />
+            <Gatefold open={open} instant={start} onReady={() => setReady(true)} onOpen={() => setOpen(true)} />
           </div>
         </div>
       </section>
