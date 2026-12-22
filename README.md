@@ -20,8 +20,8 @@ the finished artwork the site needs is in `public/art/`.
 
 ## Before sharing the link
 
-- Set `og:image` in `index.html` to the **absolute** URL of `og.jpg` on the final domain
-  (WhatsApp ignores relative preview images).
+- Live at https://diya-waleed-wedding-invitation.vercel.app (Vercel deploys every push to `main`). The preview
+  image address in `index.html` must be absolute; update it if the domain changes.
 - Optional: drop a licensed instrumental at `public/audio/ambient.mp3`. Without it, a soft
   generated drone plays after the seal is tapped (no mute icon, as chosen).
 
