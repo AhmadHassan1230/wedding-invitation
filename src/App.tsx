@@ -7,6 +7,7 @@ import { Gatefold } from './Gatefold'
 import { Card, Defs } from './ornaments'
 import { art, Bismillah, Countdown, EventText, Fan, LaceRsvp, Postcard, Rule, TagRsvp } from './pieces'
 import { StaticCard } from './StaticCards'
+import { version } from './version'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,6 +19,32 @@ function Laid({ className, x = 0, turn = 0, children }: { className: string; x?:
         {children}
       </div>
     </div>
+  )
+}
+
+const hasShendi = version !== 'walima'
+const hasWalima = version !== 'nikkah-shendi'
+
+/** The last page, the same for every guest. */
+function Closing() {
+  return (
+    <Laid className="last" x={0} turn={0}>
+      <Card shape="cusped" stock="ivory" border="gilt" band="rose" className="last__card" label="Closing message">
+        <img className="last__boota" src={art('carnation-boota')} alt="" />
+        <p>
+          {closing[0].map((l) => (
+            <span key={l}>{l} </span>
+          ))}
+        </p>
+        <Rule />
+        <p>
+          {closing[1].map((l) => (
+            <span key={l}>{l} </span>
+          ))}
+        </p>
+        <img className="last__mark" src={art('emboss-dw')} alt="D W" />
+      </Card>
+    </Laid>
   )
 }
 
@@ -161,7 +188,8 @@ function Invitation({ start }: { start: boolean }) {
         gsap.fromTo(el, { scale: 1.5, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, ease: 'power3.in', scrollTrigger: { trigger: el, start: 'top 96%', end: 'top 64%', scrub: 0.4 } }),
       )
       // A gold thread runs from the Nikkah to lunch to the Rukhsati
-      gsap.fromTo('.moments__reveal', { scaleX: 0 }, { scaleX: 1, ease: 'none', transformOrigin: '0 50%', scrollTrigger: { trigger: '.moments', start: 'top 80%', end: 'bottom 60%', scrub: 0.4 } })
+      if (hasShendi)
+        gsap.fromTo('.moments__reveal', { scaleX: 0 }, { scaleX: 1, ease: 'none', transformOrigin: '0 50%', scrollTrigger: { trigger: '.moments', start: 'top 80%', end: 'bottom 60%', scrub: 0.4 } })
       // The colour deck fans open
       gsap.utils.toArray<HTMLElement>('.fan__strip').forEach((el) => {
         const a = Number(el.dataset.angle)
@@ -169,13 +197,14 @@ function Invitation({ start }: { start: boolean }) {
       })
 
       // Two parrots carry a garland in, and settle above the palette
-      gsap.fromTo(
+      if (hasShendi)
+        gsap.fromTo(
         '.bearers__in',
         { y: -110, scale: 0.86, rotation: -5, autoAlpha: 0 },
         { y: 0, scale: 1, rotation: 0, autoAlpha: 1, ease: 'power1.out', scrollTrigger: { trigger: '.bearers', start: 'top 100%', end: 'top 38%', scrub: 0.8 } },
       )
       gsap.fromTo(
-        '.parrots img',
+        '.parrots__pair',
         { x: () => -window.innerWidth * 0.75, y: 90, rotation: 8 },
         { x: () => window.innerWidth * 0.5, y: -70, rotation: -8, ease: 'none', scrollTrigger: { trigger: '.parrots', start: 'top 95%', end: 'bottom 5%', scrub: 0.8 } },
       )
@@ -196,7 +225,7 @@ function Invitation({ start }: { start: boolean }) {
           <div className="front__stage">
             <Card shape="arch" stock="ivory" border="gilt" band="rose" className="front__card">
               <Bismillah />
-              <p className="front__line">{intro.line}</p>
+              <p className={`front__line${version === 'both' ? '' : ' front__line--one'}`}>{intro.line}</p>
               <h1 className="front__names">
                 <span>{intro.bride}</span>
                 <i>&amp;</i>
@@ -222,97 +251,92 @@ function Invitation({ start }: { start: boolean }) {
       </section>
 
       {/* Nikkah & Shendi */}
-      <section className="scene scene--shendi">
-        <div className="ground ground--wash" />
-        <Toran className="toran--under" />
-        <Laid className="big big--shendi" x={-22} turn={-9}>
-          <Card shape="cusped" stock="ivory" border="gilt" band="sage" className="ev">
-            <EventText ev={shendi} />
-          </Card>
-        </Laid>
-        <Laid className="side side--count" x={80} turn={22}>
-          <Countdown ev={shendi} />
-        </Laid>
-        <img className="hero hero--shendi" src={art('shendi-still-life')} alt="" />
+      {hasShendi && (
+        <section className="scene scene--shendi">
+          <div className="ground ground--wash" />
+          <Toran className="toran--under" />
+          <Laid className="big big--shendi" x={-22} turn={-9}>
+            <Card shape="cusped" stock="ivory" border="gilt" band="sage" className="ev">
+              <EventText ev={shendi} />
+            </Card>
+          </Laid>
+          <Laid className="side side--count" x={80} turn={22}>
+            <Countdown ev={shendi} />
+          </Laid>
+          <img className="hero hero--shendi" src={art('shendi-still-life')} alt="" />
 
-        <ol className="moments" aria-label="Order of the day">
-          <svg className="moments__thread" viewBox="0 0 390 170" aria-hidden="true">
-            <clipPath id="thread">
-              <rect className="moments__reveal" width="390" height="170" />
-            </clipPath>
-            <path clipPath="url(#thread)" d="M-6 40C40 8 90 60 128 96S196 150 226 120 262 20 312 42 372 92 398 70" fill="none" stroke="#b4935a" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
-          </svg>
-          {moments.map((m, i) => (
-            <li key={m.id}>
-              <Laid className={`moment moment--${m.id}`} x={[-40, 0, 40][i]} turn={[-24, 14, 22][i]}>
-                <img src={art(`moment-${m.id}`)} alt="" />
-                <span>{m.title}</span>
-              </Laid>
-            </li>
-          ))}
-        </ol>
+          <ol className="moments" aria-label="Order of the day">
+            <svg className="moments__thread" viewBox="0 0 390 170" aria-hidden="true">
+              <clipPath id="thread">
+                <rect className="moments__reveal" width="390" height="170" />
+              </clipPath>
+              <path clipPath="url(#thread)" d="M-6 40C40 8 90 60 128 96S196 150 226 120 262 20 312 42 372 92 398 70" fill="none" stroke="#b4935a" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
+            </svg>
+            {moments.map((m, i) => (
+              <li key={m.id}>
+                <Laid className={`moment moment--${m.id}`} x={[-40, 0, 40][i]} turn={[-24, 14, 22][i]}>
+                  <img src={art(`moment-${m.id}`)} alt="" />
+                  <span>{m.title}</span>
+                </Laid>
+              </li>
+            ))}
+          </ol>
 
-        <Bearers />
-        <section className="colours" aria-label="A palette to celebrate">
-          <h3>A palette to celebrate</h3>
-          <Fan ladies={palette.ladies} gentlemen={palette.gentlemen} />
-          <p>{palette.gentlemenNote}</p>
+          <Bearers />
+          <section className="colours" aria-label="A palette to celebrate">
+            <h3>A palette to celebrate</h3>
+            <Fan ladies={palette.ladies} gentlemen={palette.gentlemen} />
+            <p>{palette.gentlemenNote}</p>
+          </section>
+
+          <div className="pile">
+            <Laid className="pile__a" x={-60} turn={-22}>
+              <Postcard ev={shendi} painting="venue-stage" wide alt="Faint watercolour of the garden stage at The Rock Musicarium" />
+            </Laid>
+            <Laid className="pile__b" x={60} turn={24}>
+              <LaceRsvp ev={shendi} />
+            </Laid>
+          </div>
         </section>
+      )}
 
-        <div className="pile">
-          <Laid className="pile__a" x={-60} turn={-22}>
-            <Postcard ev={shendi} painting="venue-stage" wide alt="Faint watercolour of the garden stage at The Rock Musicarium" />
-          </Laid>
-          <Laid className="pile__b" x={60} turn={24}>
-            <LaceRsvp ev={shendi} />
-          </Laid>
-        </div>
-      </section>
-
-      <div className="parrots" aria-hidden="true">
-        <img src={art('parrots-flight')} alt="" />
+      <div className={`parrots${hasShendi ? '' : ' parrots--first'}`} aria-hidden="true">
+        {!hasShendi && <Toran className="toran--under" />}
+        <img className="parrots__pair" src={art('parrots-flight')} alt="" />
       </div>
 
       {/* Walima */}
-      <section className="scene scene--walima">
-        <div className="ground ground--sage" />
-        <div className="boughs">
-          <Bough side="l" />
-          <Bough side="r" />
-        </div>
-        <Laid className="big big--walima" x={22} turn={9}>
-          <Card shape="cusped" stock="sage" border="gilt" band="ivory" className="ev ev--walima">
-            <EventText ev={walima} art="walima-pavilion" />
-          </Card>
-        </Laid>
-
-        <div className="pile pile--walima">
-          <Laid className="pile__a" x={60} turn={20}>
-            <Postcard ev={walima} painting="venue-naturals" alt="Watercolour of the garden amphitheatre at Naturals, Faisalabad" extra={`${walimaDay[1].title} ${walimaDay[1].time}`} />
+      {hasWalima && (
+        <section className="scene scene--walima">
+          <div className="ground ground--sage" />
+          <div className="boughs">
+            <Bough side="l" />
+            <Bough side="r" />
+          </div>
+          <Laid className="big big--walima" x={22} turn={9}>
+            <Card shape="cusped" stock="sage" border="gilt" band="ivory" className="ev ev--walima">
+              <EventText ev={walima} art="walima-pavilion" />
+            </Card>
           </Laid>
-          <Laid className="pile__b" x={-60} turn={-22}>
-            <TagRsvp ev={walima} />
-          </Laid>
-        </div>
 
-        <Laid className="last" x={0} turn={0}>
-          <Card shape="cusped" stock="ivory" border="gilt" band="rose" className="last__card" label="Closing message">
-            <img className="last__boota" src={art('carnation-boota')} alt="" />
-            <p>
-              {closing[0].map((l) => (
-                <span key={l}>{l} </span>
-              ))}
-            </p>
-            <Rule />
-            <p>
-              {closing[1].map((l) => (
-                <span key={l}>{l} </span>
-              ))}
-            </p>
-            <img className="last__mark" src={art('emboss-dw')} alt="D W" />
-          </Card>
-        </Laid>
-      </section>
+          <div className="pile pile--walima">
+            <Laid className="pile__a" x={60} turn={20}>
+              <Postcard ev={walima} painting="venue-naturals" alt="Watercolour of the garden amphitheatre at Naturals, Faisalabad" extra={`${walimaDay[1].title} ${walimaDay[1].time}`} />
+            </Laid>
+            <Laid className="pile__b" x={-60} turn={-22}>
+              <TagRsvp ev={walima} />
+            </Laid>
+          </div>
+
+          <Closing />
+        </section>
+      )}
+
+      {!hasWalima && (
+        <section className="scene scene--closing">
+          <Closing />
+        </section>
+      )}
     </main>
   )
 }

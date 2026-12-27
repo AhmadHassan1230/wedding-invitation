@@ -1,6 +1,8 @@
 // Single source of truth for every guest-facing detail.
 // The live invitation and the WhatsApp cards both read from this file.
 
+import { version, type Version } from './version'
+
 export type Contact = { name: string; display: string; tel: string }
 
 export type WeddingEvent = {
@@ -28,13 +30,25 @@ export type WeddingEvent = {
   rsvp: Contact[]
 }
 
-export const intro = {
-  line: 'With the blessings of Allah and the love of their families, we invite you to celebrate two special occasions',
-  bride: 'Diya',
-  groom: 'Waleed',
-  dates: '29 & 31 January 2027',
-  places: 'Islamabad & Faisalabad',
+const intros: Record<Version, { line: string; dates: string; places: string }> = {
+  both: {
+    line: 'With the blessings of Allah and the love of their families, we invite you to celebrate two special occasions',
+    dates: '29 & 31 January 2027',
+    places: 'Islamabad & Faisalabad',
+  },
+  'nikkah-shendi': {
+    line: 'With the blessings of Allah and the love of their families, we invite you to join us on the special occasion of the Nikkah & Shendi of',
+    dates: '29 January 2027',
+    places: 'Islamabad',
+  },
+  walima: {
+    line: 'With the blessings of Allah and the love of their families, we invite you to join us on the special occasion of the Walima of',
+    dates: '31 January 2027',
+    places: 'Faisalabad',
+  },
 }
+
+export const intro = { bride: 'Diya', groom: 'Waleed', ...intros[version] }
 
 export const shendi: WeddingEvent = {
   id: 'shendi',
@@ -119,6 +133,6 @@ export const walimaDay = [
 ]
 
 export const closing = [
-  ['Your presence and prayers', 'will make these celebrations', 'even more special.'],
+  ['Your presence and prayers', version === 'both' ? 'will make these celebrations' : 'will make this celebration', 'even more special.'],
   ['We look forward to sharing', 'these moments with you.'],
 ]

@@ -244,6 +244,9 @@ a {
   color: var(--soft);
   text-wrap: balance;
 }
+.front__line--one {
+  max-width: calc(208 * var(--u));
+}
 .front__names {
   margin-top: calc(12 * var(--u));
   display: grid;
@@ -1120,13 +1123,32 @@ a {
   margin-inline: auto;
   pointer-events: none;
 }
-.parrots img {
+.parrots__pair {
   width: 44%;
   margin-inline: auto;
 }
 .scene--walima {
   padding-top: calc(74 * var(--u));
   padding-bottom: calc(70 * var(--u));
+}
+/* Walima only: the garlands hang from the first card, then the parrots lead straight to the Walima */
+.parrots--first {
+  height: calc(300 * var(--u));
+  padding-top: calc(140 * var(--u));
+}
+.parrots--first .toran--under {
+  top: calc(-1 * var(--below) - 6 * var(--u));
+}
+.parrots--first + .scene--walima .ground--sage {
+  -webkit-mask: linear-gradient(transparent, #000 calc(40 * var(--vh)));
+  mask: linear-gradient(transparent, #000 calc(40 * var(--vh)));
+}
+/* Nikkah & Shendi only: straight on to the last page */
+.scene--closing {
+  padding-bottom: calc(70 * var(--u));
+}
+.scene--closing .last {
+  margin-top: calc(24 * var(--u));
 }
 /* Closing card */
 .last {
@@ -1201,7 +1223,7 @@ a {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  .parrots img {
+  .parrots__pair {
     margin-left: 10%;
   }
   .strand,

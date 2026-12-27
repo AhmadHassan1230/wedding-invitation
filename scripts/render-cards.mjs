@@ -41,9 +41,9 @@ for (let i = 0; i < 50; i++) {
   await new Promise((r) => setTimeout(r, 200))
 }
 
-async function shoot(card, w, h, pngPath) {
-  const url = `http://127.0.0.1:${PORT}/?card=${card}`
-  const tmp = `/tmp/dw-card-${card}.png`
+async function shoot(card, w, h, pngPath, at = '') {
+  const url = `http://127.0.0.1:${PORT}/${at}?card=${card}`
+  const tmp = `/tmp/dw-card-${card}${at.replace('/', '')}.png`
   await fs.rm(tmp, { force: true })
   execFileSync(
     CHROME,
@@ -74,12 +74,20 @@ for (const [card, name] of [
   console.log(`  ${name}.png / .jpg`)
 }
 
-const ogPng = path.join(OUT, 'og.png')
-await shoot('og', 600, 315, ogPng)
-await sharp(ogPng).jpeg({ quality: 84, progressive: false }).toFile(path.join(ROOT, 'public/og.jpg'))
-await fs.copyFile(path.join(ROOT, 'public/og.jpg'), path.join(ROOT, 'dist/og.jpg'))
-await fs.rm(ogPng)
-console.log('  public/og.jpg')
+// WhatsApp link previews, one per guest list (names in versions.json)
+for (const [at, name] of [
+  ['', 'diya-waleed-invitation'],
+  ['nikkah-shendi/', 'diya-waleed-nikkah-shendi'],
+  ['walima/', 'diya-waleed-walima'],
+]) {
+  const png = path.join(OUT, 'og.png')
+  await shoot('og', 600, 315, png, at)
+  const jpg = path.join(ROOT, `public/${name}.jpg`)
+  await sharp(png).jpeg({ quality: 84, progressive: false }).toFile(jpg)
+  await fs.copyFile(jpg, path.join(ROOT, `dist/${name}.jpg`))
+  await fs.rm(png)
+  console.log(`  public/${name}.jpg`)
+}
 
 stop()
 console.log('Done.')

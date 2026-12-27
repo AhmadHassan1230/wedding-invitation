@@ -3,6 +3,7 @@ import { intro, shendi, walima, type WeddingEvent } from './content'
 import { outline, toPath } from './geometry'
 import { Illumination } from './Illumination'
 import { Card, Defs } from './ornaments'
+import { version } from './version'
 import { art, EventText, Monogram } from './pieces'
 
 /**
@@ -70,6 +71,7 @@ export function StaticCard({ which }: { which: string }) {
               {intro.bride} <i>&amp;</i> {intro.groom}
             </p>
             <p className="og__line">
+              {{ both: '', 'nikkah-shendi': 'Nikkah & Shendi · ', walima: 'Walima · ' }[version]}
               {intro.dates} · {intro.places}
             </p>
           </Card>

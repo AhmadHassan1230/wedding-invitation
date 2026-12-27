@@ -7,7 +7,19 @@ the finished artwork the site needs is in `public/art/`.
 ## Run
 
     npm run dev            # http://localhost:5173 (?open skips the gatefold)
-    npm run build          # static site in dist/ — upload anywhere, relative paths
+    npm run build          # static site in dist/ — upload anywhere, at the root of a domain
+
+## Three guest lists, one site
+
+| Link | Guest sees |
+|---|---|
+| `/` | Both events |
+| `/nikkah-shendi` | Nikkah & Shendi only |
+| `/walima` | Walima only |
+
+`src/version.ts` picks the version from the address; first-page wording is in `src/content.ts` (`intros`);
+page titles and WhatsApp preview text and pictures are in `versions.json`. An edit to a shared part changes all three.
+The site must sit at the root of its domain.
 
 ## Edit
 
