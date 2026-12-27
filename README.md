@@ -28,7 +28,7 @@ The site must sit at the root of its domain.
   After changing any, run `node scripts/prepare-art.mjs`.
 - **Closed card:** baked to `public/gate/` by `node scripts/bake-gate.mjs` (dev server running). Rerun after changing its border, paper or painting.
 - **After any art change:** `node scripts/derive-art.mjs` makes the lighter @2x and old-iPhone copies.
-- **Music:** `public/audio/song.m4a` (48 s loop, already levelled and faded).
+- **Music:** `public/audio/song.m4a` (chorus three times, joined on the beat; rebuild with `scripts/make-song.sh`).
 - **WhatsApp cards + link preview:** `node scripts/render-cards.mjs` → `whatsapp-invites/*.png|jpg`
   and `public/og.jpg`. They render the live components (`src/StaticCards.tsx`), so edits to
   `content.ts` flow into the cards.
