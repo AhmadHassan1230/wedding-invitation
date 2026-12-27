@@ -1,7 +1,7 @@
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { closing, intro, moments, palette, shendi, walima, walimaDay } from './content'
+import { baraat, closing, intro, moments, palette, shendi, walima, walimaDay } from './content'
 import { Bearers, Bough, Toran } from './Garlands'
 import { Gatefold } from './Gatefold'
 import { Card, Defs } from './ornaments'
@@ -266,17 +266,18 @@ function Invitation({ start }: { start: boolean }) {
           <img className="hero hero--shendi" src={art('shendi-still-life')} alt="" />
 
           <ol className="moments" aria-label="Order of the day">
-            <svg className="moments__thread" viewBox="0 0 390 170" aria-hidden="true">
+            <svg className="moments__thread" viewBox="0 0 390 170" preserveAspectRatio="none" aria-hidden="true">
               <clipPath id="thread">
                 <rect className="moments__reveal" width="390" height="170" />
               </clipPath>
-              <path clipPath="url(#thread)" d="M-6 40C40 8 90 60 128 96S196 150 226 120 262 20 312 42 372 92 398 70" fill="none" stroke="#b4935a" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
+              <path clipPath="url(#thread)" d="M-6 40C40 8 100 50 140 92S196 150 226 120 262 20 312 42 372 92 398 70" fill="none" stroke="#b4935a" strokeWidth="1.6" strokeDasharray="1 5" strokeLinecap="round" />
             </svg>
             {moments.map((m, i) => (
               <li key={m.id}>
                 <Laid className={`moment moment--${m.id}`} x={[-40, 0, 40][i]} turn={[-24, 14, 22][i]}>
                   <img src={art(`moment-${m.id}`)} alt="" />
                   <span>{m.title}</span>
+                  <small>{m.time}</small>
                 </Laid>
               </li>
             ))}
@@ -291,7 +292,7 @@ function Invitation({ start }: { start: boolean }) {
 
           <div className="pile">
             <Laid className="pile__a" x={-60} turn={-22}>
-              <Postcard ev={shendi} painting="venue-stage" wide alt="Faint watercolour of the garden stage at The Rock Musicarium" />
+              <Postcard ev={shendi} painting="venue-stage" wide alt="Faint watercolour of the garden stage at The Rock Musicarium" extra={baraat} />
             </Laid>
             <Laid className="pile__b" x={60} turn={24}>
               <LaceRsvp ev={shendi} />

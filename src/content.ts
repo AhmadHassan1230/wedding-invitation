@@ -59,30 +59,33 @@ export const shendi: WeddingEvent = {
   second: 'Waleed Khan',
   childOf: 'son of',
   parents: ['Mr. & Mrs. Jamshed Ayaz Khan'],
-  start: '2027-01-29T12:30:00+05:00',
+  start: '2027-01-29T14:00:00+05:00',
   end: '2027-01-29T19:00:00+05:00',
   day: '29',
   ordinal: 'th',
   dayName: 'Friday',
   month: 'January',
   year: '2027',
-  time: '12:30 PM – 7:00 PM',
+  time: '2:00 PM – 7:00 PM',
   venue: 'The Rock Musicarium',
   city: 'Islamabad',
   address: ['Phase 2, Rawal Lake, Plot 9,', 'Naval Sailing Club Road,', 'Lake View Park, Islamabad, Pakistan'],
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Rock+Musicarium+Lake+View+Park+Islamabad',
   rsvp: [
-    { name: 'Zeejah Fazli', display: '0333-5101234', tel: '+923335101234' },
-    { name: 'Faiza Zeejah', display: '0333-5199915', tel: '+923335199915' },
+    { name: 'Saqib Kakar', display: '0333-3959999', tel: '+923333959999' },
+    { name: 'Zeeshan Fazli', display: '0334-5123404', tel: '+923345123404' },
   ],
 }
 
 /** The three moments guests plan around, in the order of the day. */
 export const moments = [
-  { id: 'nikkah', title: 'Nikkah' },
-  { id: 'lunch', title: 'Lunch' },
-  { id: 'rukhsati', title: 'Rukhsati' },
+  { id: 'nikkah', title: 'Nikkah', time: 'around 3:00 PM' },
+  { id: 'lunch', title: 'Lunch', time: 'around 4:00 PM' },
+  { id: 'rukhsati', title: 'Rukhsati', time: 'around 7:00 PM' },
 ]
+
+/** Shown on the venue card, so guests know when to be there. */
+export const baraat = 'Baraat arrival around 2:00 PM'
 
 export const palette = {
   ladies: [
@@ -124,7 +127,10 @@ export const walima: WeddingEvent = {
   city: 'Faisalabad',
   address: ['Naturals Road, Off Canal Expressway,', 'Faisalabad, Pakistan'],
   mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Naturals+Club+%26+Resort+Canal+Expressway+Faisalabad',
-  rsvp: [{ name: 'Hamza Khan', display: '0321-6647472', tel: '+923216647472' }],
+  rsvp: [
+    { name: 'Nosher Khan', display: '0344-7866004', tel: '+923447866004' },
+    { name: 'Hamza Khan', display: '0321-6647472', tel: '+923216647472' },
+  ],
 }
 
 export const walimaDay = [

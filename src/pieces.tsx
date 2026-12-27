@@ -172,7 +172,7 @@ function Struck({ ev, stock }: { ev: WeddingEvent; stock: 'sage' | 'blush' }) {
   return (
     <>
       <img className="struck__title" src={art(`rsvp-title-${stock}`)} alt="Kindly RSVP" />
-      <div className="struck">
+      <div className={`struck struck--${stock}`}>
         <img src={art(`rsvp-people-${stock}`)} alt="" />
         <ul>
           {ev.rsvp.map((c) => (

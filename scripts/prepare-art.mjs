@@ -3,6 +3,7 @@ import sharp from 'sharp'
 import fs from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import path from 'node:path'
+import { runnerImport } from 'vite'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const V4 = path.join(ROOT, 'art-src/v4')
@@ -372,7 +373,8 @@ async function relief(mask, name, { soft = 3, fine = 1, depth = 1, raised = true
   await write(done.resize({ width }), name, { quality: 92, alphaQuality: 100 })
 }
 {
-  const { shendi, walima } = await import('../src/content.ts')
+  globalThis.window ??= { location: { pathname: '/' } } // content.ts reads the address to pick a guest list
+  const { shendi, walima } = (await runnerImport(path.join(ROOT, 'src/content.ts'))).module
   const fonts = '<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700&family=Pinyon+Script&display=block">'
   const css = '<style>*{margin:0}body{font:600 60px/1.1 Cormorant Garamond;font-variant-numeric:lining-nums;text-align:center;-webkit-font-smoothing:antialiased}h3{font:400 170px/1.1 Pinyon Script;-webkit-text-stroke:2.4px #000}b{font-weight:700;font-size:76px;letter-spacing:.01em;display:block;-webkit-text-stroke:.8px #000}.r{display:flex;justify-content:center}.r p{width:460px}</style>'
   const plate = async (html, size, name, opt) => {
@@ -382,9 +384,9 @@ async function relief(mask, name, { soft = 3, fine = 1, depth = 1, raised = true
   const people = (ev) => `<div class=r>${ev.rsvp.map((c) => `<p>${c.name}<b>${c.display}</b></p>`).join('')}</div>`
   // the heading swells out of the sheet; names and numbers are struck into it with ink so they stay readable
   await plate('<h3 style="padding:20px 0">Kindly RSVP</h3>', '1000,230', 'rsvp-title-sage', { soft: 4, fine: 1.4, depth: 1.5, ink: [58, 76, 50], fill: 0.42, width: 760 })
-  await plate(`<div style="padding:14px 0">${people(shendi)}</div>`, '1000,190', 'rsvp-people-sage', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [44, 60, 38], fill: 0.88, width: 1000 })
+  await plate(`<style>.r p{width:494px}b{font-size:72px}</style><div style="padding:14px 0">${people(shendi)}</div>`, '1000,190', 'rsvp-people-sage', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [44, 60, 38], fill: 0.88, width: 1000 })
   await plate('<h3 style="padding:20px 0">Kindly RSVP</h3>', '1000,230', 'rsvp-title-blush', { soft: 4, fine: 1.4, depth: 1.5, ink: [168, 88, 104], fill: 0.5, width: 760 })
-  await plate(`<div style="padding:14px 0">${people(walima)}</div>`, '1000,190', 'rsvp-people-blush', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [122, 54, 70], fill: 0.88, width: 1000 })
+  await plate(`<style>.r{display:block}.r p{width:auto}.r p+p{margin-top:34px}</style><div style="padding:14px 0">${people(walima)}</div>`, '1000,374', 'rsvp-people-blush', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [122, 54, 70], fill: 0.88, width: 1000 })
 
   // the couple's mark, blind embossed inside a beaded oval plate
   const W = 1000, H = 1200, beads = 84
