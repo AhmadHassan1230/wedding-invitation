@@ -32,7 +32,7 @@ export type WeddingEvent = {
 
 const intros: Record<Version, { line: string; dates: string; places: string }> = {
   both: {
-    line: 'With the blessings of Allah and the love of their families, we invite you to celebrate two special occasions',
+    line: 'With the blessings of Allah and the love of their families, we invite you to celebrate the Nikkah, Shendi & Walima of',
     dates: '29 & 31 January 2027',
     places: 'Islamabad & Faisalabad',
   },
