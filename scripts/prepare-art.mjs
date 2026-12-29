@@ -384,7 +384,7 @@ async function relief(mask, name, { soft = 3, fine = 1, depth = 1, raised = true
   const people = (ev) => `<div class=r>${ev.rsvp.map((c) => `<p>${c.name}<b>${c.display}</b></p>`).join('')}</div>`
   // the heading swells out of the sheet; names and numbers are struck into it with ink so they stay readable
   await plate('<h3 style="padding:20px 0">Kindly RSVP</h3>', '1000,230', 'rsvp-title-sage', { soft: 4, fine: 1.4, depth: 1.5, ink: [58, 76, 50], fill: 0.42, width: 760 })
-  await plate(`<style>.r p{width:494px}b{font-size:72px}</style><div style="padding:14px 0">${people(shendi)}</div>`, '1000,190', 'rsvp-people-sage', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [44, 60, 38], fill: 0.88, width: 1000 })
+  await plate(`<style>.r{flex-wrap:wrap}.r p{width:494px}.r p:nth-child(3){margin-top:30px}b{font-size:72px}</style><div style="padding:14px 0">${people(shendi)}</div>`, '1000,366', 'rsvp-people-sage', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [44, 60, 38], fill: 0.88, width: 1000 })
   await plate('<h3 style="padding:20px 0">Kindly RSVP</h3>', '1000,230', 'rsvp-title-blush', { soft: 4, fine: 1.4, depth: 1.5, ink: [168, 88, 104], fill: 0.5, width: 760 })
   await plate(`<style>.r{display:block}.r p{width:auto}.r p+p{margin-top:34px}</style><div style="padding:14px 0">${people(walima)}</div>`, '1000,374', 'rsvp-people-blush', { soft: 1.6, fine: 0.8, depth: 0.9, raised: false, ink: [122, 54, 70], fill: 0.88, width: 1000 })
 

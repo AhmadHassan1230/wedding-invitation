@@ -74,18 +74,19 @@ export const shendi: WeddingEvent = {
   rsvp: [
     { name: 'Saqib Kakar', display: '0333-3959999', tel: '+923333959999' },
     { name: 'Zeeshan Fazli', display: '0334-5123404', tel: '+923345123404' },
+    { name: 'Raahim Zeejah', display: '0346-5101234', tel: '+923465101234' },
   ],
 }
 
 /** The three moments guests plan around, in the order of the day. */
 export const moments = [
-  { id: 'nikkah', title: 'Nikkah', time: 'around 3:00 PM' },
-  { id: 'lunch', title: 'Lunch', time: 'around 4:00 PM' },
-  { id: 'rukhsati', title: 'Rukhsati', time: 'around 7:00 PM' },
+  { id: 'nikkah', title: 'Nikkah Signing', time: '2:30 PM' },
+  { id: 'lunch', title: 'Lunch', time: '3:30 PM' },
+  { id: 'rukhsati', title: 'Rukhsati', time: '6:30 PM' },
 ]
 
 /** Shown on the venue card, so guests know when to be there. */
-export const baraat = 'Baraat arrival around 2:00 PM'
+export const baraat = 'Baraat arrival 2:00 PM'
 
 export const palette = {
   ladies: [
@@ -134,8 +135,8 @@ export const walima: WeddingEvent = {
 }
 
 export const walimaDay = [
-  { title: 'Guest Arrival & Welcome', time: 'from around 1:00 PM' },
-  { title: 'Lunch', time: 'around 3:30 PM' },
+  { title: 'Guest Arrival & Welcome', time: 'from 1:00 PM' },
+  { title: 'Lunch', time: '3:30 PM' },
 ]
 
 export const closing = [

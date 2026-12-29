@@ -11,6 +11,7 @@ const fill = (html: string, v: Page) =>
     .replace(/%TITLE%/g, esc(v.title))
     .replace(/%PREVIEW%/g, esc(v.preview))
     .replace(/%DESCRIPTION%/g, esc(v.description))
+    .replace(/%URL%/g, `${versions.site}/${v.path}`)
     .replace(/%IMAGE%/g, `${versions.site}/${v.image}`)
 
 /** Writes one HTML page per guest list, so WhatsApp reads the right title and picture for each link. */

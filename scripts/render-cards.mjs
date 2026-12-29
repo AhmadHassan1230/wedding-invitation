@@ -75,15 +75,14 @@ for (const [card, name] of [
 }
 
 // WhatsApp link previews, one per guest list (names in versions.json)
-for (const [at, name] of [
-  ['', 'diya-waleed-invitation'],
-  ['nikkah-shendi/', 'diya-waleed-nikkah-shendi'],
-  ['walima/', 'diya-waleed-walima'],
-]) {
+const { site: _, ...lists } = JSON.parse(await fs.readFile(path.join(ROOT, 'versions.json'), 'utf8'))
+for (const { path: list, image } of Object.values(lists)) {
+  const at = list ? `${list}/` : ''
+  const name = image.replace('.jpg', '')
   const png = path.join(OUT, 'og.png')
   await shoot('og', 600, 315, png, at)
   const jpg = path.join(ROOT, `public/${name}.jpg`)
-  await sharp(png).jpeg({ quality: 84, progressive: false }).toFile(jpg)
+  await sharp(png).jpeg({ quality: 70, progressive: false }).toFile(jpg)
   await fs.copyFile(jpg, path.join(ROOT, `dist/${name}.jpg`))
   await fs.rm(png)
   console.log(`  public/${name}.jpg`)

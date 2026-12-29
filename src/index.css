@@ -1090,6 +1090,17 @@ a {
   height: 100%;
   min-height: 44px;
 }
+/* three on the lace oval: two side by side, the third centred beneath */
+.struck--sage ul {
+  inset: 0;
+  flex-wrap: wrap;
+}
+.struck--sage li {
+  flex: 1 0 50%;
+}
+.struck--sage a {
+  min-height: 0;
+}
 /* Scalloped parrot tag */
 .stock--blush {
   --stock: #f1dad4;
