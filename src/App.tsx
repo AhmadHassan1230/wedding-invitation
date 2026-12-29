@@ -225,7 +225,7 @@ function Invitation({ start }: { start: boolean }) {
           <div className="front__stage">
             <Card shape="arch" stock="ivory" border="gilt" band="rose" className="front__card">
               <Bismillah />
-              <p className={`front__line${version === 'both' ? '' : ' front__line--one'}`}>{intro.line}</p>
+              <p className="front__line">{intro.line}</p>
               <h1 className="front__names">
                 <span>{intro.bride}</span>
                 <i>&amp;</i>

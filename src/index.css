@@ -243,8 +243,6 @@ a {
   line-height: 1.34;
   color: var(--soft);
   text-wrap: balance;
-}
-.front__line--one {
   max-width: calc(208 * var(--u));
 }
 .front__names {
